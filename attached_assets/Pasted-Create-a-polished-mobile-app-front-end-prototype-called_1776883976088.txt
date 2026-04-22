@@ -1,0 +1,337 @@
+Create a polished mobile app front-end prototype called "NeuroFlow" using React.
+
+IMPORTANT:
+- This is ONLY the front-end.
+- Do not create a real backend, database, authentication, or API integration.
+- Use mocked local data only.
+- The app language must be Brazilian Portuguese.
+- The visual result must be very close to a soft, elegant, accessible Figma-style prototype.
+- Focus on refined UI details, spacing, typography, rounded cards, subtle shadows, and calm animations.
+- The design should feel lightweight, soothing, modern, and suitable for neurodivergent users, especially people with ADHD.
+- Avoid dark mode.
+- Avoid harsh contrast, neon colors, or visually noisy elements.
+- Avoid overly complex layouts.
+- Build this as a mobile-first app preview, similar to an iPhone/Android prototype centered on the page.
+
+TECH STACK:
+- React
+- Plain CSS or CSS Modules
+- Functional components with hooks
+- No backend
+- No TypeScript required unless helpful
+- Clean component structure
+
+GENERAL DESIGN DIRECTION:
+Build a soft, minimal, elegant interface with pastel colors and a calming visual identity.
+Use a very light background with subtle decorative “wave” shapes in the background, similar to soft translucent organic blobs or flowing gradients.
+These background waves must be elegant and discreet, never exaggerated.
+The overall palette should include:
+- very light blue-gray / misty white background
+- soft lavender
+- pastel lilac
+- soft aqua / mint
+- pale cyan
+- muted teal for accents
+- dark gray text, never pure black
+- white cards with subtle shadows
+
+VISUAL STYLE:
+- Rounded corners everywhere
+- Soft shadows on cards and buttons
+- Subtle gradients only where appropriate
+- Very smooth spacing and padding
+- Large touch-friendly buttons
+- Calm and minimal icon usage
+- Light and airy composition
+- Professional but affectionate visual tone
+- Friendly for ADHD users: visually organized, breathable, uncluttered, and gentle
+
+APP STRUCTURE:
+Create a mobile app prototype with bottom navigation and these screens:
+
+1. Splash Screen
+2. Dashboard / Home
+3. Respirar / Breathing Screen
+4. Diário Emocional
+5. Profissionais Disponíveis
+6. Agendamento de Consulta / Booking Screen
+7. Perfil or simple secondary screen if needed for navigation completeness
+
+ROUTING / NAVIGATION:
+- Use a simple tab-like bottom navigation
+- Tabs can include: Início, Diário, Metas, Profissionais
+- The prototype should allow switching between the main pages
+- Keep transitions soft and smooth
+
+SCREEN 1 — SPLASH SCREEN:
+Create a splash screen inspired by the reference image:
+- Very light background
+- Central logo area with an illustrated brain icon in soft gradient tones (lavender, aqua, mint)
+- App name “NeuroFlow”, with “Neuro” in dark gray and “Flow” in a soft blue/aqua accent
+- Subtitle below:
+  “Seu fluxo mental,
+   no seu ritmo.”
+- A rounded prominent button near the bottom:
+  “Começar”
+- Background must include soft translucent wave/blob shapes, especially in the lower area and very lightly behind the logo
+- The splash should look premium, delicate, and modern
+
+SCREEN 2 — DASHBOARD / HOME:
+Create a dashboard very similar to the reference layout:
+Top greeting card area:
+- “Bom dia, Maria”
+- Small subtitle:
+  “Como você está se sentindo hoje?”
+
+Mood selector row or grid with 4 options:
+- Cansado
+- Neutro
+- Bem
+- Motivado
+
+Each mood option should be a rounded soft card/pill with a gentle pastel background and a small emoji/icon.
+Suggested tones:
+- Cansado: lilac
+- Neutro: cream/yellow
+- Bem: mint/green
+- Motivado: soft yellow
+
+Then create a white rounded card:
+Title: “Seu dia”
+Contents like checklist/info:
+- ✓ 3 tarefas pendentes
+- 🎯 Meta: ler por 10 minutos
+- 💧 Lembrete: beber água
+
+Then another white rounded card:
+Title: “Seu progresso”
+Contents:
+- 🔥 3 dias registrando emoções
+- 📈 Humor médio da semana: positivo
+
+Below the cards, place a rounded gradient button:
+“Respirar por 2 minutos”
+
+At the bottom, fixed navigation bar:
+- Início
+- Diário
+- Metas
+Use soft icon placeholders or simple icons
+
+The background must still include very subtle abstract wave/blobs behind content.
+
+SCREEN 3 — RESPIRAR / BREATHING SCREEN:
+This screen is extremely important and must be interactive.
+
+Title:
+“Respire por 2 minutos”
+Subtitle:
+“Acalme sua mente, antes de começar”
+
+Center of the screen:
+- A large soft circular breathing orb
+- Use a pastel purple/lilac gradient glow
+- It should animate smoothly, expanding and contracting
+- Breathing cycle should feel calm and organic
+
+INTERACTIVE BREATHING FEATURE:
+- Add a start button or begin automatically when entering the screen
+- Show breathing guidance text that changes with time:
+  “Inspire”
+  “Segure”
+  “Expire”
+- The circle should:
+  - expand during “Inspire”
+  - stay still during “Segure”
+  - contract during “Expire”
+- Include a visible timer counting down from 2:00
+- Add pause/resume controls
+- Add a subtle progress indicator
+- Optionally include a soft ripple/glow effect around the circle
+- Keep all motion smooth, calming, slow, and elegant
+- No harsh animation
+- No strong flashing
+- This should feel therapeutic and premium
+
+BACKGROUND:
+- Keep the same soft wave/blob visual language
+- Very minimal
+- The breathing circle must remain the focal point
+
+SCREEN 4 — DIÁRIO EMOCIONAL:
+This screen should feel organized and soft.
+
+Title:
+“Diário emocional”
+Subtitle:
+“Organize sua rotina com leveza.”
+
+Include white cards with rounded corners and soft shadows.
+
+Card 1: “Metas da semana”
+Checklist example:
+- Estudar 2h
+- Caminhar 30 min
+- Dormir melhor
+- Meditar
+
+Card 2: Suggestion or achievement card in a soft green/mint tone:
+“Sugestão Neuroflow”
+Text:
+“Percebemos que você teve alguns dias cansativos”
+
+Card 3: Progress/level card
+“iniciante”
+“Registre suas emoções pela primeira vez”
+
+Optional additions:
+- mood history
+- simple emotional tags
+- tiny weekly summary
+- button to “Registrar emoção”
+- modal or sheet for selecting emotion:
+  feliz, ansioso, cansado, calmo, frustrado, motivado
+
+Keep it visually clean and not crowded.
+
+SCREEN 5 — PROFISSIONAIS DISPONÍVEIS:
+This screen was not designed yet, so create it in the same visual identity as the other screens.
+
+Title:
+“Profissionais disponíveis”
+Subtitle:
+“Encontre apoio com acolhimento e praticidade.”
+
+Create search and filter area:
+- Search input: “Buscar profissional”
+- Filter chips:
+  - Psicólogo
+  - Psiquiatra
+  - Neurologista
+  - Infantil
+  - Adolescente
+  - Adulto
+  - Online
+
+Below, show a list of professional cards.
+Each card should have:
+- profile avatar placeholder
+- professional name
+- specialty
+- short supportive description
+- rating
+- price or “valor social”
+- availability label such as “Disponível hoje”
+- button “Agendar”
+
+Examples of mock professionals:
+- Dra. Camila Rocha — Psicóloga
+- Dr. Felipe Martins — Psiquiatra
+- Dra. Juliana Prado — Neurologista
+- Dra. Renata Lima — Psicóloga Infantil
+
+Each card must be:
+- white
+- rounded
+- soft shadow
+- elegant spacing
+- visually consistent with the app
+
+SCREEN 6 — AGENDAMENTO DE CONSULTA:
+Create a booking screen that appears when clicking “Agendar”.
+
+Title:
+“Agendar consulta”
+
+Suggested sections:
+- Professional summary card
+- Select date
+- Select time
+- Appointment type:
+  - Online
+  - Presencial
+- Optional notes field:
+  “Escreva algo que queira compartilhar antes da consulta”
+- Confirm button:
+  “Confirmar agendamento”
+
+Style:
+- gentle calendar/time chips
+- rounded inputs
+- calming colors
+- simple feedback after confirming:
+  “Consulta agendada com sucesso”
+
+COMPONENT GUIDELINES:
+Build reusable components where possible:
+- AppButton
+- SoftCard
+- MoodChip
+- BottomNav
+- ScreenHeader
+- ProfessionalCard
+- BreathingCircle
+- ProgressCard
+- ChecklistCard
+
+TYPOGRAPHY:
+Use a clean sans-serif font.
+Style guide:
+- Titles: strong but soft, not aggressive
+- Subtitles: muted gray
+- Body text: readable and airy
+- Buttons: clear, medium weight
+- Keep line-height comfortable
+
+SPACING:
+- Generous padding
+- Consistent vertical rhythm
+- Do not crowd content
+- Respect mobile safe-area feel
+
+ACCESSIBILITY / UX:
+- Large tap targets
+- Clear labels
+- Calm visual hierarchy
+- Avoid cognitive overload
+- Avoid too many elements on one screen
+- Focus on clarity and comfort
+- Use subtle feedback for hover/click/tap states
+- Ensure text remains readable against backgrounds
+
+ANIMATIONS:
+Use subtle transitions only.
+Especially important:
+- soft page transitions
+- breathing circle animation
+- button hover/press softness
+- gentle card fade or rise on load if useful
+Do not overanimate the interface.
+
+MOCK DATA:
+Use realistic mock data in Portuguese (Brazil).
+Do not connect to any backend.
+No login is required.
+No real persistence required.
+
+LAYOUT REQUIREMENT:
+The whole app should render like a mobile app prototype centered on the page, with a phone-sized container and a soft outer background.
+Keep it beautiful enough to present as a TCC front-end prototype.
+
+DELIVERABLE:
+Generate complete React front-end code with organized components and CSS.
+Make the UI look as close as possible to a polished Figma prototype matching this style:
+- light background
+- soft pastel palette
+- elegant wave shapes
+- rounded white cards
+- soothing breathing screen
+- premium but delicate aesthetic
+- Brazilian Portuguese text
+
+EXTRA IMPORTANT DETAILS:
+- The breathing screen must be functional and visually beautiful
+- The soft wave background must appear across screens in a discreet way
+- The app must feel emotionally welcoming, modern, and gentle
+- The dashboard and splash screen should be especially close to the provided reference
+- The Professionals and Booking screens must match the same design language perfectly

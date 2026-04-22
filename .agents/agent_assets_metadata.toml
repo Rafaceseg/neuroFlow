@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "WBfTxWuIjRtc30cGtw7AU"
+uri = "file://artifacts/neuroflow/assets/images/icon.png"
+type = "image"
+title = "neuroflow brain icon"
