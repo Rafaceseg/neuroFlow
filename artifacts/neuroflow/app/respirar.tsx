@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -14,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WaveBackground } from "@/components/WaveBackground";
 import { useColors } from "@/hooks/useColors";
 
-const TOTAL = 120; // seconds
+const TOTAL = 120;
 
 type Phase = "Inspire" | "Segure" | "Expire";
 
@@ -23,6 +24,97 @@ const CYCLE: { phase: Phase; duration: number }[] = [
   { phase: "Segure", duration: 4 },
   { phase: "Expire", duration: 6 },
 ];
+
+const MESSAGES = [
+  "Você está segura aqui",
+  "Um passo de cada vez",
+  "Respire com calma",
+  "Seu ritmo é suficiente",
+  "Está tudo bem desacelerar",
+  "Você não precisa dar conta de tudo agora",
+  "Inspire leveza, expire tensão",
+  "Seu corpo pode relaxar",
+  "Volte para o momento presente",
+  "Acalme sua mente com gentileza",
+];
+
+const MESSAGE_INTERVAL = 6000;
+
+function useAmbientSound(enabled: boolean) {
+  const ctxRef = useRef<unknown>(null);
+  const nodesRef = useRef<{ stop: () => void } | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    if (!enabled) {
+      nodesRef.current?.stop();
+      nodesRef.current = null;
+      return;
+    }
+    try {
+      const W = window as unknown as {
+        AudioContext?: typeof AudioContext;
+        webkitAudioContext?: typeof AudioContext;
+      };
+      const Ctor = W.AudioContext || W.webkitAudioContext;
+      if (!Ctor) return;
+      const ctx = (ctxRef.current as AudioContext) || new Ctor();
+      ctxRef.current = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      master.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 1.5);
+      master.connect(ctx.destination);
+
+      const make = (freq: number, gain: number) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        g.gain.value = gain;
+        osc.connect(g);
+        g.connect(master);
+        osc.start();
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.1 + Math.random() * 0.1;
+        lfoGain.gain.value = freq * 0.004;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        lfo.start();
+
+        return [osc, lfo];
+      };
+
+      const a = make(196, 0.5);
+      const b = make(261.63, 0.4);
+      const c = make(329.63, 0.3);
+
+      nodesRef.current = {
+        stop: () => {
+          try {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
+            setTimeout(() => {
+              [...a, ...b, ...c].forEach((n) => {
+                try {
+                  (n as OscillatorNode).stop();
+                } catch {}
+              });
+            }, 700);
+          } catch {}
+        },
+      };
+    } catch {}
+
+    return () => {
+      nodesRef.current?.stop();
+      nodesRef.current = null;
+    };
+  }, [enabled]);
+}
 
 export default function RespirarScreen() {
   const colors = useColors();
@@ -33,15 +125,22 @@ export default function RespirarScreen() {
   const [remaining, setRemaining] = useState(TOTAL);
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [phaseTime, setPhaseTime] = useState(CYCLE[0].duration);
+  const [messageIdx, setMessageIdx] = useState(() =>
+    Math.floor(Math.random() * MESSAGES.length),
+  );
+  const [soundOn, setSoundOn] = useState(false);
+
+  useAmbientSound(soundOn && running);
 
   const scale = useRef(new Animated.Value(0.8)).current;
   const glow = useRef(new Animated.Value(0.5)).current;
   const ripple = useRef(new Animated.Value(0)).current;
+  const phaseFade = useRef(new Animated.Value(1)).current;
+  const messageFade = useRef(new Animated.Value(1)).current;
 
   const animationRef = useRef<Animated.CompositeAnimation | null>(null);
   const rippleRef = useRef<Animated.CompositeAnimation | null>(null);
 
-  // Idle ripple loop
   useEffect(() => {
     rippleRef.current = Animated.loop(
       Animated.timing(ripple, {
@@ -55,13 +154,11 @@ export default function RespirarScreen() {
     return () => rippleRef.current?.stop();
   }, [ripple]);
 
-  // Drive breathing animation per phase
   useEffect(() => {
     if (!running) {
       animationRef.current?.stop();
       return;
     }
-
     const phase = CYCLE[phaseIdx];
     let toScale = 0.8;
     let toGlow = 0.4;
@@ -75,6 +172,21 @@ export default function RespirarScreen() {
       toScale = 0.8;
       toGlow = 0.4;
     }
+
+    Animated.sequence([
+      Animated.timing(phaseFade, {
+        toValue: 0.3,
+        duration: 260,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(phaseFade, {
+        toValue: 1,
+        duration: 360,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start();
 
     animationRef.current = Animated.parallel([
       Animated.timing(scale, {
@@ -91,16 +203,12 @@ export default function RespirarScreen() {
       }),
     ]);
     animationRef.current.start();
-  }, [phaseIdx, running, scale, glow]);
+  }, [phaseIdx, running, scale, glow, phaseFade]);
 
-  // Tick every second
   useEffect(() => {
     if (!running) return;
     const t = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) return 0;
-        return r - 1;
-      });
+      setRemaining((r) => (r <= 1 ? 0 : r - 1));
       setPhaseTime((pt) => {
         if (pt <= 1) {
           setPhaseIdx((i) => (i + 1) % CYCLE.length);
@@ -112,11 +220,30 @@ export default function RespirarScreen() {
     return () => clearInterval(t);
   }, [running, phaseIdx]);
 
-  // Stop when finished
+  // Rotate motivational messages with fade
   useEffect(() => {
-    if (remaining === 0) {
-      setRunning(false);
-    }
+    if (!running) return;
+    const t = setInterval(() => {
+      Animated.timing(messageFade, {
+        toValue: 0,
+        duration: 600,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start(() => {
+        setMessageIdx((i) => (i + 1) % MESSAGES.length);
+        Animated.timing(messageFade, {
+          toValue: 1,
+          duration: 700,
+          easing: Easing.in(Easing.quad),
+          useNativeDriver: true,
+        }).start();
+      });
+    }, MESSAGE_INTERVAL);
+    return () => clearInterval(t);
+  }, [running, messageFade]);
+
+  useEffect(() => {
+    if (remaining === 0) setRunning(false);
   }, [remaining]);
 
   const reset = () => {
@@ -156,6 +283,31 @@ export default function RespirarScreen() {
           { paddingTop: insets.top + 12, paddingHorizontal: 22 },
         ]}
       >
+        <Pressable
+          onPress={() => setSoundOn((s) => !s)}
+          style={({ pressed }) => [
+            styles.soundToggle,
+            {
+              backgroundColor: soundOn ? colors.softPurple : colors.card,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+        >
+          <Feather
+            name={soundOn ? "volume-2" : "volume-x"}
+            size={16}
+            color={soundOn ? "#fff" : colors.foreground}
+          />
+          <Text
+            style={[
+              styles.soundLabel,
+              { color: soundOn ? "#fff" : colors.foreground },
+            ]}
+          >
+            Som ambiente
+          </Text>
+        </Pressable>
+
         <Pressable
           onPress={() => router.back()}
           style={({ pressed }) => [
@@ -211,13 +363,29 @@ export default function RespirarScreen() {
               },
             ]}
           >
-            <Text style={[styles.phaseText, { color: colors.softPurple }]}>
+            <Animated.Text
+              style={[
+                styles.phaseText,
+                { color: colors.softPurple, opacity: phaseFade },
+              ]}
+            >
               {phase}
-            </Text>
+            </Animated.Text>
             <Text style={[styles.phaseTime, { color: colors.mutedForeground }]}>
               {phaseTime}s
             </Text>
           </Animated.View>
+        </View>
+
+        <View style={styles.messageWrap}>
+          <Animated.Text
+            style={[
+              styles.message,
+              { color: colors.mutedForeground, opacity: messageFade },
+            ]}
+          >
+            {MESSAGES[messageIdx]}
+          </Animated.Text>
         </View>
 
         <View style={styles.bottomArea}>
@@ -290,7 +458,25 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  soundToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    height: 40,
+    borderRadius: 999,
+    shadowColor: "#7C6AAE",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  soundLabel: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
   },
   closeBtn: {
     width: 40,
@@ -307,7 +493,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: "space-between",
-    paddingBottom: 60,
+    paddingBottom: 50,
     paddingTop: 12,
   },
   title: {
@@ -324,7 +510,7 @@ const styles = StyleSheet.create({
   orbWrap: {
     alignItems: "center",
     justifyContent: "center",
-    height: 320,
+    height: 300,
   },
   ripple: {
     position: "absolute",
@@ -358,6 +544,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_500Medium",
     marginTop: 4,
+  },
+  messageWrap: {
+    minHeight: 48,
+    paddingHorizontal: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  message: {
+    fontSize: 16,
+    fontFamily: "Inter_400Regular",
+    fontStyle: "italic",
+    textAlign: "center",
+    lineHeight: 24,
+    letterSpacing: 0.1,
   },
   bottomArea: {
     paddingHorizontal: 32,
