@@ -10,47 +10,32 @@ export function WaveBackground() {
   const blobs: {
     colors: [string, string];
     size: number;
-    top?: number;
+    top?: number | string;
     bottom?: number;
     left?: number;
     right?: number;
     opacity: number;
-    rotate?: string;
   }[] = [
     {
       colors: [colors.lilac + "00", colors.lilac + "FF"],
-      size: 460,
-      top: -220,
-      right: -180,
-      opacity: 0.32,
+      size: 420,
+      top: -200,
+      right: -160,
+      opacity: 0.45,
     },
     {
       colors: [colors.aqua + "00", colors.aqua + "FF"],
-      size: 380,
-      top: 60,
-      left: -200,
-      opacity: 0.28,
+      size: 360,
+      top: 160,
+      left: -180,
+      opacity: 0.35,
     },
     {
       colors: [colors.mint + "00", colors.mint + "FF"],
-      size: 520,
-      bottom: -260,
-      right: -180,
-      opacity: 0.26,
-    },
-    {
-      colors: [colors.secondary + "00", colors.secondary + "FF"],
-      size: 360,
-      bottom: 200,
-      left: -160,
-      opacity: 0.4,
-    },
-    {
-      colors: [colors.softPurple + "00", colors.softPurple + "FF"],
-      size: 280,
-      top: "40%" as unknown as number,
+      size: 480,
+      bottom: -240,
       right: -140,
-      opacity: 0.14,
+      opacity: 0.3,
     },
   ];
 
@@ -61,7 +46,7 @@ export function WaveBackground() {
           key={i}
           style={{
             position: "absolute",
-            top: b.top,
+            top: b.top as number,
             bottom: b.bottom,
             left: b.left,
             right: b.right,
@@ -83,7 +68,7 @@ export function WaveBackground() {
       <View
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: colors.background, opacity: 0.35 },
+          { backgroundColor: colors.background, opacity: 0.55 },
         ]}
       />
     </View>

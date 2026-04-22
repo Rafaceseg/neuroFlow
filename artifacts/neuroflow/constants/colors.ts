@@ -3,34 +3,34 @@ const colors = {
     text: "#2D2A3D",
     tint: "#7BB8C7",
 
-    background: "#F4F1FA",
+    background: "#F5F6F9",
     foreground: "#2D2A3D",
 
     card: "#FFFFFF",
     cardForeground: "#2D2A3D",
 
-    primary: "#7BB8C7",
+    primary: "#B4A3D9",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#E8E1F4",
+    secondary: "#EFEBF7",
     secondaryForeground: "#4A4660",
 
-    muted: "#EFEAF7",
-    mutedForeground: "#7A7689",
+    muted: "#F0F1F4",
+    mutedForeground: "#8A8799",
 
-    accent: "#C7D9E0",
+    accent: "#E5DCF3",
     accentForeground: "#2D2A3D",
 
     destructive: "#E8A0A0",
     destructiveForeground: "#FFFFFF",
 
-    border: "#ECE7F5",
-    input: "#ECE7F5",
+    border: "#ECEDF1",
+    input: "#ECEDF1",
 
-    lilac: "#DDD0F0",
-    mint: "#C9E8DC",
-    cream: "#F7E9B7",
-    aqua: "#BFE3E8",
+    lilac: "#E5DCF3",
+    mint: "#DDEFE6",
+    cream: "#FAF1D6",
+    aqua: "#D8ECF0",
     softPurple: "#B4A3D9",
     softYellow: "#F5DC8A",
   },
