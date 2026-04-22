@@ -1,0 +1,72 @@
+SPLASH SCREEN LOGO (MANDATORY):
+
+Use the NeuroFlow logo image that is already uploaded in the project.
+
+- The logo is a brain illustration with soft gradient colors (lavender, aqua, mint, light blue)
+- This exact image must be used in the Splash Screen (DO NOT recreate it)
+
+POSITIONING:
+- Center the logo horizontally
+- Place it in the upper-middle area of the screen (not too close to the top)
+- The logo must be the main visual focus
+
+LAYOUT ORDER (top to bottom):
+1. Logo image
+2. App name: "NeuroFlow"
+3. Subtitle:
+   "Seu fluxo mental,
+    no seu ritmo."
+4. Button: "Começar"
+
+IMAGE USAGE:
+- Load the logo from project assets (example: /assets/logo.png or /public/assets/logo.png)
+- Use an <img> element (or React equivalent)
+- Maintain original proportions
+- DO NOT distort or crop the image
+
+LOGO SIZE AND RESPONSIVENESS (VERY IMPORTANT):
+
+- The logo must NOT be too large or dominate the screen
+- The logo must NOT be too small or lose visibility
+
+IDEAL SIZE:
+- Width should be approximately 55% to 70% of the screen width
+- Use responsive sizing (max-width with auto height)
+- Always maintain aspect ratio
+
+SPACING:
+- Add comfortable space below the logo before the app name
+- Keep the layout centered and breathable
+- Ensure good vertical balance between logo, text, and button
+
+SAFE AREA:
+- Do not place the logo too close to the top edge
+- Keep it visually centered in the upper portion
+
+IMAGE BEHAVIOR:
+- Use object-fit: contain
+- Ensure it scales well on different screen sizes
+
+VISUAL STYLE:
+- Add a very subtle drop shadow or soft glow
+- Do NOT exaggerate effects
+- Keep the look elegant and minimal
+
+ANIMATION:
+- Logo fades in smoothly on load
+- Slight upward motion (very subtle)
+- App name appears after the logo
+- Button appears last
+
+VISUAL BALANCE RULE:
+The splash screen must feel soft, elegant, and well-proportioned.
+If necessary, slightly reduce the logo size to maintain harmony.
+
+IMPORTANT RULES:
+- DO NOT recreate the logo
+- DO NOT replace the logo
+- ALWAYS use the uploaded image file
+
+PRIORITY:
+Using the uploaded logo correctly is mandatory.
+Do not skip or ignore this requirement.
