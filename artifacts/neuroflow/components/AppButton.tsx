@@ -1,6 +1,8 @@
+import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -32,9 +34,10 @@ export function AppButton({
   iconLeft,
 }: AppButtonProps) {
   const colors = useColors();
-
-  const heights = { md: 48, lg: 58 };
+  const heights = { md: 50, lg: 60 };
   const height = heights[size];
+
+  const isGradient = variant === "gradient";
 
   const variantStyle = (() => {
     switch (variant) {
@@ -52,7 +55,7 @@ export function AppButton({
         };
       case "gradient":
         return {
-          backgroundColor: colors.softPurple,
+          backgroundColor: "transparent",
           color: "#FFFFFF",
           border: "transparent",
         };
@@ -65,23 +68,8 @@ export function AppButton({
     }
   })();
 
-  return (
-    <Pressable
-      onPress={disabled || loading ? undefined : onPress}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          height,
-          backgroundColor: variantStyle.backgroundColor,
-          borderColor: variantStyle.border,
-          borderWidth: variant === "ghost" ? 1.5 : 0,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-          transform: [{ scale: pressed ? 0.985 : 1 }],
-        },
-        variant !== "ghost" && styles.shadow,
-        style,
-      ]}
-    >
+  const inner = (
+    <>
       {loading ? (
         <ActivityIndicator color={variantStyle.color} />
       ) : (
@@ -92,11 +80,62 @@ export function AppButton({
           </Text>
         </View>
       )}
+    </>
+  );
+
+  return (
+    <Pressable
+      onPress={disabled || loading ? undefined : onPress}
+      style={({ pressed }) => [
+        styles.wrapper,
+        {
+          height,
+          opacity: disabled ? 0.55 : pressed ? 0.92 : 1,
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+        },
+        variant !== "ghost" && styles.shadow,
+        variant !== "ghost" &&
+          Platform.OS === "web" &&
+          ({
+            boxShadow:
+              "0 2px 6px rgba(124,106,174,0.10), 0 12px 28px rgba(124,106,174,0.14)",
+          } as unknown as ViewStyle),
+        style,
+      ]}
+    >
+      {isGradient ? (
+        <LinearGradient
+          colors={[colors.softPurple, colors.primary]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.button, { height }]}
+        >
+          {inner}
+        </LinearGradient>
+      ) : (
+        <View
+          style={[
+            styles.button,
+            {
+              height,
+              backgroundColor: variantStyle.backgroundColor,
+              borderColor: variantStyle.border,
+              borderWidth: variant === "ghost" ? 1.5 : 0,
+            },
+          ]}
+        >
+          {inner}
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    borderRadius: 999,
+    overflow: "hidden",
+  },
   button: {
     borderRadius: 999,
     alignItems: "center",
@@ -116,8 +155,8 @@ const styles = StyleSheet.create({
   shadow: {
     shadowColor: "#7C6AAE",
     shadowOpacity: 0.18,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 4,
   },
 });
