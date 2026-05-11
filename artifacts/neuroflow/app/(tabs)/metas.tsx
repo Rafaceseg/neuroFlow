@@ -1,11 +1,22 @@
-import { Book, Check, Droplet, Moon, Plus, Wind } from "lucide-react-native";
+import { Book, Check, ClipboardList, Droplet, Moon, Plus, Wind } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
-import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
+import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { apiGet } from "@/lib/api";
+
+interface PlanoItem {
+  id: number;
+  idClinico: number;
+  idPaciente: number;
+  objetivos: string | null;
+  dataInicio: string | null;
+  status: "Ativo" | "Concluído" | "Suspenso" | null;
+}
 
 interface GoalDef {
   id: string;
@@ -34,9 +45,55 @@ const INITIAL_PROGRESS: GoalProgress[] = [
   { id: "4", progress: 2 },
 ];
 
+const STATUS_COLORS: Record<string, string> = {
+  Ativo: "#3F7765",
+  Concluído: "#7BB8C7",
+  Suspenso: "#D49A6A",
+};
+
+const STATUS_BG: Record<string, string> = {
+  Ativo: "#C9E8DC",
+  Concluído: "#BFE3E8",
+  Suspenso: "#F5E4C8",
+};
+
+function formatDate(dateStr: string | null): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export default function MetasScreen() {
   const colors = useColors();
+  const { auth } = useAuth();
+
   const [progresses, setProgresses] = useState<GoalProgress[]>(INITIAL_PROGRESS);
+  const [planos, setPlanos] = useState<PlanoItem[]>([]);
+  const [loadingPlanos, setLoadingPlanos] = useState(true);
+
+  const isPaciente = auth?.usuario.tipoUsuario === "Paciente";
+
+  const fetchPlanos = useCallback(async () => {
+    if (!auth) return;
+    const { token, usuario } = auth;
+    try {
+      let data: PlanoItem[] = [];
+      if (usuario.tipoUsuario === "Paciente") {
+        data = await apiGet<PlanoItem[]>(`/planos?idPaciente=${usuario.id}`, token);
+      } else if (usuario.tipoUsuario === "Clinico") {
+        data = await apiGet<PlanoItem[]>(`/planos?idClinico=${usuario.id}`, token);
+      }
+      setPlanos(data);
+    } catch {
+      // graceful — empty list
+    } finally {
+      setLoadingPlanos(false);
+    }
+  }, [auth]);
+
+  useEffect(() => {
+    fetchPlanos();
+  }, [fetchPlanos]);
 
   const tick = (id: string) =>
     setProgresses((prev) =>
@@ -47,6 +104,12 @@ export default function MetasScreen() {
       }),
     );
 
+  const totalProgress = INITIAL_PROGRESS.reduce((s, p) => {
+    const cur = progresses.find((x) => x.id === p.id);
+    return s + (cur?.progress ?? p.progress);
+  }, 0);
+  const totalMax = GOAL_DEFS.reduce((s, d) => s + d.total, 0);
+
   return (
     <ScreenContainer>
       <Text style={[styles.title, { color: colors.foreground }]}>Metas</Text>
@@ -54,28 +117,81 @@ export default function MetasScreen() {
         Pequenos passos, grandes resultados.
       </Text>
 
-      <SoftCard background={colors.secondary} style={{ marginTop: 24 }}>
+      {/* Plano Terapêutico */}
+      {loadingPlanos ? (
+        <View style={styles.loadingBox}>
+          <ActivityIndicator color={colors.softPurple} />
+        </View>
+      ) : planos.length > 0 ? (
+        <>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
+            {isPaciente ? "PLANO TERAPÊUTICO" : "PLANOS DOS PACIENTES"}
+          </Text>
+          {planos.map((p) => (
+            <SoftCard key={p.id} background={colors.secondary} style={{ marginBottom: 12 }}>
+              <View style={styles.planoHeader}>
+                <View style={[styles.planoIcon, { backgroundColor: colors.lilac }]}>
+                  <ClipboardList size={16} color={colors.softPurple} strokeWidth={1.8} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  {p.dataInicio && (
+                    <Text style={[styles.planoDate, { color: colors.mutedForeground }]}>
+                      Desde {formatDate(p.dataInicio)}
+                    </Text>
+                  )}
+                  {p.status && (
+                    <View style={[styles.statusBadge, { backgroundColor: STATUS_BG[p.status] ?? colors.mint }]}>
+                      <Text style={[styles.statusText, { color: STATUS_COLORS[p.status] ?? "#3F7765" }]}>
+                        {p.status}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+              {p.objetivos && (
+                <Text style={[styles.planoObjetivo, { color: colors.foreground }]}>
+                  {p.objetivos}
+                </Text>
+              )}
+            </SoftCard>
+          ))}
+        </>
+      ) : null}
+
+      {/* Weekly summary */}
+      <SoftCard background={colors.secondary} style={{ marginTop: planos.length > 0 ? 8 : 24 }}>
         <Text style={[styles.summaryLabel, { color: colors.softPurple }]}>
           ESTA SEMANA
         </Text>
         <Text style={[styles.summaryValue, { color: colors.foreground }]}>
-          15 de 28 cumpridas
+          {totalProgress} de {totalMax} cumpridas
         </Text>
         <View style={styles.summaryBar}>
-          <View style={[styles.summaryFill, { backgroundColor: colors.softPurple, width: "53%" }]} />
+          <View
+            style={[
+              styles.summaryFill,
+              { backgroundColor: colors.softPurple, width: `${Math.round((totalProgress / totalMax) * 100)}%` },
+            ]}
+          />
         </View>
         <Text style={[styles.summaryFooter, { color: colors.mutedForeground }]}>
-          Continue assim, você está indo muito bem.
+          {totalProgress >= totalMax
+            ? "Parabéns! Todas as metas cumpridas!"
+            : "Continue assim, você está indo muito bem."}
         </Text>
       </SoftCard>
 
+      {/* Individual goal cards */}
+      <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 22 }]}>
+        METAS DIÁRIAS
+      </Text>
       {GOAL_DEFS.map((def) => {
         const p = progresses.find((x) => x.id === def.id) ?? { progress: 0 };
         const pct = (p.progress / def.total) * 100;
         const done = p.progress >= def.total;
         const GoalIcon = def.Icon;
         return (
-          <SoftCard key={def.id} style={{ marginTop: 14 }}>
+          <SoftCard key={def.id} style={{ marginTop: 10 }}>
             <View style={styles.goalRow}>
               <View style={[styles.goalIcon, { backgroundColor: def.color + "22" }]}>
                 <GoalIcon size={18} color={def.color} strokeWidth={1.8} />
@@ -115,6 +231,14 @@ export default function MetasScreen() {
 const styles = StyleSheet.create({
   title: { fontSize: 28, fontFamily: "Inter_700Bold", letterSpacing: -0.4 },
   subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 6 },
+  loadingBox: { marginTop: 24, alignItems: "center" },
+  sectionLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", letterSpacing: 1.2, marginBottom: 10 },
+  planoHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 10 },
+  planoIcon: { width: 32, height: 32, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  planoDate: { fontSize: 11, fontFamily: "Inter_400Regular", marginBottom: 4 },
+  statusBadge: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
+  statusText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  planoObjetivo: { fontSize: 14, fontFamily: "Inter_500Medium", lineHeight: 20 },
   summaryLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", letterSpacing: 1 },
   summaryValue: { fontSize: 22, fontFamily: "Inter_700Bold", marginTop: 6 },
   summaryBar: { height: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.6)", marginTop: 14, overflow: "hidden" },

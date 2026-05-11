@@ -6,6 +6,7 @@ import diarioRouter from "./diario";
 import jogosRouter from "./jogos";
 import planosRouter from "./planos";
 import escalasRouter from "./escalas";
+import clinicosRouter from "./clinicos";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(diarioRouter);
 router.use(jogosRouter);
 router.use(planosRouter);
 router.use(escalasRouter);
+router.use(clinicosRouter);
 
 export default router;

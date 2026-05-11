@@ -10,8 +10,9 @@ import {
   Sun,
 } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   StyleSheet,
@@ -22,51 +23,120 @@ import {
 import { AppButton } from "@/components/AppButton";
 import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
+import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { apiGet, apiPost } from "@/lib/api";
 
-interface Goal {
-  id: string;
-  label: string;
-  done: boolean;
+interface DiarioEntry {
+  id: number;
+  idPaciente: number;
+  dataRegistro: string;
+  sentimento: string | null;
+  descricao: string | null;
 }
 
-const initialGoals: Goal[] = [
-  { id: "1", label: "Estudar 2h", done: true },
-  { id: "2", label: "Caminhar 30 min", done: true },
-  { id: "3", label: "Dormir melhor", done: false },
-  { id: "4", label: "Meditar", done: false },
+interface EmotionDef {
+  key: string;
+  label: string;
+  Icon: LucideIcon;
+  color: string;
+}
+
+const EMOTION_DEFS: EmotionDef[] = [
+  { key: "Feliz", label: "Feliz", Icon: Smile, color: "#F5C572" },
+  { key: "Ansioso", label: "Ansioso", Icon: AlertCircle, color: "#D49A6A" },
+  { key: "Cansado", label: "Cansado", Icon: Moon, color: "#B4A3D9" },
+  { key: "Calmo", label: "Calmo", Icon: Cloud, color: "#7BB8C7" },
+  { key: "Frustrado", label: "Frustrado", Icon: CloudRain, color: "#A78BBE" },
+  { key: "Motivado", label: "Motivado", Icon: Sun, color: "#E8B86A" },
 ];
 
-const emotions: { key: string; label: string; Icon: LucideIcon; color: string }[] = [
-  { key: "feliz", label: "Feliz", Icon: Smile, color: "#F5C572" },
-  { key: "ansioso", label: "Ansioso", Icon: AlertCircle, color: "#D49A6A" },
-  { key: "cansado", label: "Cansado", Icon: Moon, color: "#B4A3D9" },
-  { key: "calmo", label: "Calmo", Icon: Cloud, color: "#7BB8C7" },
-  { key: "frustrado", label: "Frustrado", Icon: CloudRain, color: "#A78BBE" },
-  { key: "motivado", label: "Motivado", Icon: Sun, color: "#E8B86A" },
-];
+interface LevelInfo {
+  title: string;
+  subtitle: string;
+  pct: number;
+}
+
+function calcLevel(total: number): LevelInfo {
+  if (total === 0) {
+    return { title: "Iniciante", subtitle: "Registre sua primeira emoção", pct: 0 };
+  }
+  if (total < 5) {
+    return { title: "Explorador", subtitle: `${total} de 5 registros para o próximo nível`, pct: total / 5 };
+  }
+  if (total < 15) {
+    return { title: "Praticante", subtitle: `${total} de 15 registros para o próximo nível`, pct: total / 15 };
+  }
+  return { title: "Experiente", subtitle: "Você tem consistência emocional incrível!", pct: 1 };
+}
 
 export default function DiarioScreen() {
   const colors = useColors();
-  const [goals, setGoals] = useState(initialGoals);
+  const { auth } = useAuth();
+
+  const [entries, setEntries] = useState<DiarioEntry[]>([]);
+  const [loadingEntries, setLoadingEntries] = useState(true);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
 
-  const toggle = (id: string) =>
-    setGoals((g) =>
-      g.map((x) => (x.id === id ? { ...x, done: !x.done } : x)),
-    );
+  const isPaciente = auth?.usuario.tipoUsuario === "Paciente";
 
-  const register = () => {
-    if (!selected) return;
-    setConfirmed(true);
-    setTimeout(() => {
-      setOpen(false);
-      setConfirmed(false);
-      setSelected(null);
-    }, 1400);
+  const fetchEntries = useCallback(async () => {
+    if (!auth || !isPaciente) {
+      setLoadingEntries(false);
+      return;
+    }
+    try {
+      const data = await apiGet<DiarioEntry[]>(
+        `/diario?idPaciente=${auth.usuario.id}`,
+        auth.token,
+      );
+      setEntries(data);
+    } catch {
+      // ignore — level will show as 0
+    } finally {
+      setLoadingEntries(false);
+    }
+  }, [auth, isPaciente]);
+
+  useEffect(() => {
+    fetchEntries();
+  }, [fetchEntries]);
+
+  const register = async () => {
+    if (!selected || !auth || !isPaciente) return;
+    setSaving(true);
+    try {
+      const entry = await apiPost<DiarioEntry>(
+        "/diario",
+        { idPaciente: auth.usuario.id, sentimento: selected },
+        auth.token,
+      );
+      setEntries((prev) => [entry, ...prev]);
+      setConfirmed(true);
+      setTimeout(() => {
+        setOpen(false);
+        setConfirmed(false);
+        setSelected(null);
+      }, 1400);
+    } catch {
+      setSaving(false);
+    }
   };
+
+  const level = calcLevel(entries.length);
+
+  const todayEntries = entries.filter((e) => {
+    const d = new Date(e.dataRegistro);
+    const now = new Date();
+    return (
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate()
+    );
+  });
 
   return (
     <ScreenContainer>
@@ -77,87 +147,101 @@ export default function DiarioScreen() {
         Organize sua rotina com leveza.
       </Text>
 
-      <SoftCard style={{ marginTop: 24 }}>
-        <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-          Metas da semana
-        </Text>
-        {goals.map((g) => (
-          <Pressable
-            key={g.id}
-            onPress={() => toggle(g.id)}
-            style={styles.checklistItem}
-          >
-            <View
-              style={[
-                styles.checkbox,
-                {
-                  backgroundColor: g.done ? colors.primary : "transparent",
-                  borderColor: g.done ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              {g.done && <Check size={14} color="#fff" strokeWidth={2.5} />}
-            </View>
-            <Text
-              style={[
-                styles.checklistText,
-                {
-                  color: g.done ? colors.mutedForeground : colors.foreground,
-                  textDecorationLine: g.done ? "line-through" : "none",
-                },
-              ]}
-            >
-              {g.label}
-            </Text>
-          </Pressable>
-        ))}
-      </SoftCard>
-
-      <SoftCard background={colors.mint} style={{ marginTop: 18 }}>
-        <View style={styles.suggestionHeader}>
-          <View style={[styles.tagDot, { backgroundColor: "#3F7765" }]} />
-          <Text style={[styles.suggestionTag, { color: "#3F7765" }]}>
-            Sugestão NeuroFlow
+      {!isPaciente ? (
+        <SoftCard style={{ marginTop: 24 }}>
+          <Text style={[styles.cardTitle, { color: colors.foreground }]}>
+            Diário emocional
           </Text>
-        </View>
-        <Text style={[styles.suggestionText, { color: "#234A3D" }]}>
-          Percebemos que você teve alguns dias cansativos. Que tal um momento de
-          respiração agora?
-        </Text>
-      </SoftCard>
+          <Text style={[styles.nonPacienteText, { color: colors.mutedForeground }]}>
+            Esta seção é destinada a pacientes. Aqui eles registram suas emoções ao longo do tempo.
+          </Text>
+        </SoftCard>
+      ) : (
+        <>
+          {todayEntries.length > 0 && (
+            <SoftCard background={colors.mint} style={{ marginTop: 24 }}>
+              <View style={styles.suggestionHeader}>
+                <View style={[styles.tagDot, { backgroundColor: "#3F7765" }]} />
+                <Text style={[styles.suggestionTag, { color: "#3F7765" }]}>
+                  Hoje
+                </Text>
+              </View>
+              <Text style={[styles.suggestionText, { color: "#234A3D" }]}>
+                {todayEntries.length === 1
+                  ? `Você se sentiu "${todayEntries[0]?.sentimento}" hoje.`
+                  : `Você fez ${todayEntries.length} registros hoje.`}
+              </Text>
+            </SoftCard>
+          )}
 
-      <SoftCard style={{ marginTop: 18 }}>
-        <View style={styles.levelRow}>
-          <View style={[styles.levelBadge, { backgroundColor: colors.secondary }]}>
-            <Award size={20} color={colors.softPurple} strokeWidth={1.8} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.levelTitle, { color: colors.foreground }]}>
-              Iniciante
-            </Text>
-            <Text style={[styles.levelSub, { color: colors.mutedForeground }]}>
-              Registre suas emoções pela primeira vez
-            </Text>
-          </View>
-        </View>
-        <View style={styles.progressBarTrack}>
-          <View
-            style={[
-              styles.progressBarFill,
-              { backgroundColor: colors.softPurple, width: "30%" },
-            ]}
-          />
-        </View>
-      </SoftCard>
+          {entries.length > 0 && (
+            <SoftCard style={{ marginTop: todayEntries.length > 0 ? 14 : 24 }}>
+              <Text style={[styles.cardTitle, { color: colors.foreground }]}>
+                Histórico recente
+              </Text>
+              {entries.slice(0, 5).map((e) => {
+                const def = EMOTION_DEFS.find((d) => d.key === e.sentimento);
+                const EmotionIcon = def?.Icon ?? Smile;
+                const emColor = def?.color ?? colors.softPurple;
+                const date = new Date(e.dataRegistro);
+                const label = date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+                return (
+                  <View key={e.id} style={styles.historyRow}>
+                    <View style={[styles.historyDot, { backgroundColor: emColor + "33" }]}>
+                      <EmotionIcon size={14} color={emColor} strokeWidth={1.8} />
+                    </View>
+                    <Text style={[styles.historyEmotion, { color: colors.foreground }]}>
+                      {e.sentimento ?? "—"}
+                    </Text>
+                    <Text style={[styles.historyDate, { color: colors.mutedForeground }]}>
+                      {label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </SoftCard>
+          )}
 
-      <View style={{ marginTop: 24 }}>
-        <AppButton
-          label="Registrar emoção"
-          variant="primary"
-          iconLeft={<Edit3 size={18} color="#fff" strokeWidth={1.8} />}
-          onPress={() => setOpen(true)}
-        />
-      </View>
+          {loadingEntries ? (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator color={colors.softPurple} />
+            </View>
+          ) : (
+            <SoftCard style={{ marginTop: 14 }}>
+              <View style={styles.levelRow}>
+                <View style={[styles.levelBadge, { backgroundColor: colors.secondary }]}>
+                  <Award size={20} color={colors.softPurple} strokeWidth={1.8} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.levelTitle, { color: colors.foreground }]}>
+                    {level.title}
+                  </Text>
+                  <Text style={[styles.levelSub, { color: colors.mutedForeground }]}>
+                    {level.subtitle}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.progressBarTrack}>
+                <View
+                  style={[
+                    styles.progressBarFill,
+                    { backgroundColor: colors.softPurple, width: `${Math.round(level.pct * 100)}%` },
+                  ]}
+                />
+              </View>
+            </SoftCard>
+          )}
+
+          <View style={{ marginTop: 24 }}>
+            <AppButton
+              label="Registrar emoção"
+              variant="primary"
+              iconLeft={<Edit3 size={18} color="#fff" strokeWidth={1.8} />}
+              onPress={() => setOpen(true)}
+            />
+          </View>
+        </>
+      )}
 
       <Modal
         visible={open}
@@ -189,8 +273,9 @@ export default function DiarioScreen() {
                   Escolha uma emoção para registrar agora
                 </Text>
                 <View style={styles.emotionGrid}>
-                  {emotions.map((e) => {
+                  {EMOTION_DEFS.map((e) => {
                     const isSel = selected === e.key;
+                    const EmIcon = e.Icon;
                     return (
                       <Pressable
                         key={e.key}
@@ -204,7 +289,7 @@ export default function DiarioScreen() {
                           },
                         ]}
                       >
-                        <e.Icon size={20} color={e.color} strokeWidth={1.8} />
+                        <EmIcon size={20} color={e.color} strokeWidth={1.8} />
                         <Text style={[styles.emotionLabel, { color: colors.foreground }]}>
                           {e.label}
                         </Text>
@@ -214,9 +299,9 @@ export default function DiarioScreen() {
                 </View>
                 <View style={{ marginTop: 24 }}>
                   <AppButton
-                    label="Salvar"
+                    label={saving ? "Salvando…" : "Salvar"}
                     variant="gradient"
-                    disabled={!selected}
+                    disabled={!selected || saving}
                     onPress={register}
                   />
                 </View>
@@ -233,13 +318,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontFamily: "Inter_700Bold", letterSpacing: -0.4 },
   subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 6 },
   cardTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold", marginBottom: 12 },
-  checklistItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10 },
-  checkbox: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  checklistText: { fontSize: 15, fontFamily: "Inter_500Medium" },
+  nonPacienteText: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 21 },
   suggestionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   tagDot: { width: 8, height: 8, borderRadius: 999 },
   suggestionTag: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 0.4, textTransform: "uppercase" },
   suggestionText: { fontSize: 15, fontFamily: "Inter_500Medium", lineHeight: 22 },
+  historyRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 7 },
+  historyDot: { width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  historyEmotion: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium" },
+  historyDate: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  loadingBox: { marginTop: 24, alignItems: "center" },
   levelRow: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
   levelBadge: { width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   levelTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
