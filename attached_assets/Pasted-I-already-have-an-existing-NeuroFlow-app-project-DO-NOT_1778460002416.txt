@@ -1,0 +1,85 @@
+I already have an existing NeuroFlow app project.
+
+DO NOT rebuild the entire app.
+DO NOT replace my current project.
+DO NOT change existing screens, routes, components or styles unless strictly necessary.
+
+I only want you to ADD these new screens to the existing project:
+
+1. Login screen
+2. Profile / Switch Profile screen
+
+Use the attached reference image as the main visual guide.
+
+The screens must follow the same NeuroFlow visual identity:
+- soft, calm and ADHD-friendly interface
+- light background
+- subtle abstract wave shapes
+- clean mobile-first layout
+- rounded cards
+- soft shadows
+- soft teal and lavender gradient details
+
+Colors:
+- Main gradient: #9ED0C9 to #C5B4E3
+- Background: #F7F7F7 or very light blue/white
+- Text primary: #2F3E46
+- Text secondary: #6C757D
+- Card background: #FFFFFF
+- Soft beige tag: #FFF1DD
+- Border/light gray: #DDE3EA
+
+LOGIN SCREEN DETAILS:
+Create a login screen similar to the reference.
+
+Content:
+- NeuroFlow logo at the top
+- App name: “NeuroFlow”
+- Subtitle: “Seu fluxo mental, no seu ritmo.”
+- Title: “Bem-vindo de volta”
+- Input field: “E-mail”
+- Input field: “Senha”
+- Link: “Esqueceu a senha?”
+- Main button: “Entrar”
+- Divider with “ou”
+- Google login button: “Entrar com o Google”
+- Footer text: “Ainda não tem conta? Criar conta”
+
+PROFILE SCREEN DETAILS:
+Create a profile screen similar to the reference.
+
+Content:
+- Header title: “Meu Perfil”
+- Small profile/user icon on the top right
+- Main profile card with:
+  - circular avatar
+  - name: “Arthur Costa”
+  - tag: “Paciente - Menor”
+  - second tag line: “8 anos - TDAH”
+
+Below:
+- Section title: “Trocar de perfil”
+- Profile switch card with:
+  - circular avatar
+  - name: “Beatriz Costa”
+  - tag: “Responsável”
+  - subtitle: “Mãe”
+
+Add button:
+- plus icon
+- text: “Adicionar novo perfil”
+- subtitle: “Conecte ou crie outro perfil”
+
+Bottom navigation:
+- Início
+- Diário
+- Metas
+
+IMPORTANT:
+- Add these screens as new files/components.
+- Connect them to the existing routing/navigation system only if the project already has routing.
+- If there is already a theme or global CSS, reuse it.
+- If necessary, create only small new CSS classes/components for these screens.
+- Keep all texts in Brazilian Portuguese.
+- Make the layout mobile-first, similar to an iPhone app screen.
+- Do not remove or rewrite existing code.
