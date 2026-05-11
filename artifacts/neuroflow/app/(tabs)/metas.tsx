@@ -7,31 +7,44 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
 import { useColors } from "@/hooks/useColors";
 
-interface Goal {
+interface GoalDef {
   id: string;
   label: string;
-  progress: number;
   total: number;
   Icon: LucideIcon;
   color: string;
 }
 
-const initialGoals: Goal[] = [
-  { id: "1", label: "Ler 10 minutos por dia", progress: 4, total: 7, Icon: Book, color: "#B4A3D9" },
-  { id: "2", label: "Beber 2L de água", progress: 6, total: 7, Icon: Droplet, color: "#7BB8C7" },
-  { id: "3", label: "Caminhar pela manhã", progress: 3, total: 7, Icon: Wind, color: "#85C8A8" },
-  { id: "4", label: "Meditar antes de dormir", progress: 2, total: 7, Icon: Moon, color: "#D49A6A" },
+interface GoalProgress {
+  id: string;
+  progress: number;
+}
+
+const GOAL_DEFS: GoalDef[] = [
+  { id: "1", label: "Ler 10 minutos por dia", total: 7, Icon: Book, color: "#B4A3D9" },
+  { id: "2", label: "Beber 2L de água", total: 7, Icon: Droplet, color: "#7BB8C7" },
+  { id: "3", label: "Caminhar pela manhã", total: 7, Icon: Wind, color: "#85C8A8" },
+  { id: "4", label: "Meditar antes de dormir", total: 7, Icon: Moon, color: "#D49A6A" },
+];
+
+const INITIAL_PROGRESS: GoalProgress[] = [
+  { id: "1", progress: 4 },
+  { id: "2", progress: 6 },
+  { id: "3", progress: 3 },
+  { id: "4", progress: 2 },
 ];
 
 export default function MetasScreen() {
   const colors = useColors();
-  const [goals, setGoals] = useState(initialGoals);
+  const [progresses, setProgresses] = useState<GoalProgress[]>(INITIAL_PROGRESS);
 
   const tick = (id: string) =>
-    setGoals((g) =>
-      g.map((x) =>
-        x.id === id ? { ...x, progress: Math.min(x.total, x.progress + 1) } : x,
-      ),
+    setProgresses((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const def = GOAL_DEFS.find((d) => d.id === id);
+        return { ...p, progress: Math.min(def?.total ?? p.progress, p.progress + 1) };
+      }),
     );
 
   return (
@@ -56,33 +69,33 @@ export default function MetasScreen() {
         </Text>
       </SoftCard>
 
-      {goals.map((g) => {
-        const pct = (g.progress / g.total) * 100;
+      {GOAL_DEFS.map((def) => {
+        const p = progresses.find((x) => x.id === def.id) ?? { progress: 0 };
+        const pct = (p.progress / def.total) * 100;
+        const done = p.progress >= def.total;
+        const GoalIcon = def.Icon;
         return (
-          <SoftCard key={g.id} style={{ marginTop: 14 }}>
+          <SoftCard key={def.id} style={{ marginTop: 14 }}>
             <View style={styles.goalRow}>
-              <View style={[styles.goalIcon, { backgroundColor: g.color + "22" }]}>
-                <g.Icon size={18} color={g.color} strokeWidth={1.8} />
+              <View style={[styles.goalIcon, { backgroundColor: def.color + "22" }]}>
+                <GoalIcon size={18} color={def.color} strokeWidth={1.8} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.goalLabel, { color: colors.foreground }]}>
-                  {g.label}
+                  {def.label}
                 </Text>
                 <Text style={[styles.goalSub, { color: colors.mutedForeground }]}>
-                  {g.progress} de {g.total} dias
+                  {p.progress} de {def.total} dias
                 </Text>
               </View>
               <Pressable
-                onPress={() => tick(g.id)}
+                onPress={() => tick(def.id)}
                 style={({ pressed }) => [
                   styles.tickBtn,
-                  {
-                    backgroundColor: g.progress >= g.total ? colors.mint : colors.muted,
-                    opacity: pressed ? 0.7 : 1,
-                  },
+                  { backgroundColor: done ? colors.mint : colors.muted, opacity: pressed ? 0.7 : 1 },
                 ]}
               >
-                {g.progress >= g.total ? (
+                {done ? (
                   <Check size={16} color="#3F7765" strokeWidth={2.5} />
                 ) : (
                   <Plus size={16} color={colors.mutedForeground} strokeWidth={2} />
@@ -90,7 +103,7 @@ export default function MetasScreen() {
               </Pressable>
             </View>
             <View style={styles.goalBar}>
-              <View style={[styles.goalFill, { backgroundColor: g.color, width: `${pct}%` }]} />
+              <View style={[styles.goalFill, { backgroundColor: def.color, width: `${pct}%` }]} />
             </View>
           </SoftCard>
         );

@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { ChevronRight, LogOut, Plus, User } from "lucide-react-native";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -15,17 +16,69 @@ import { SoftCard } from "@/components/SoftCard";
 import { WaveBackground } from "@/components/WaveBackground";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { API_BASE, type LoginResponse } from "@/lib/api";
+
+type PerfilUsuario = LoginResponse["usuario"];
+
+function calcAge(dob: string | null): string | null {
+  if (!dob) return null;
+  const years = Math.floor(
+    (Date.now() - new Date(dob).getTime()) / (1000 * 60 * 60 * 24 * 365.25),
+  );
+  return `${years} anos`;
+}
+
+function getInitials(nome: string): string {
+  return nome
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+const TIPO_LABEL: Record<string, string> = {
+  Paciente: "Paciente",
+  Responsavel: "Responsável",
+  Clinico: "Clínico",
+};
 
 export default function PerfilTab() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { logout } = useAuth();
+  const { auth, logout } = useAuth();
   const router = useRouter();
+
+  const [perfis, setPerfis] = useState<PerfilUsuario[]>([]);
+  const [loadingPerfis, setLoadingPerfis] = useState(false);
+
+  useEffect(() => {
+    if (!auth) return;
+    setLoadingPerfis(true);
+    fetch(`${API_BASE}/usuarios/${auth.usuario.id}/perfis`, {
+      headers: { Authorization: `Bearer ${auth.token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => setPerfis(Array.isArray(data) ? data : []))
+      .catch(() => setPerfis([]))
+      .finally(() => setLoadingPerfis(false));
+  }, [auth]);
 
   const handleLogout = async () => {
     await logout();
     router.replace("/login");
   };
+
+  useEffect(() => {
+    if (!auth) {
+      router.replace("/login");
+    }
+  }, [auth, router]);
+
+  const usuario = auth?.usuario;
+  const age = calcAge(usuario?.dataNascimento ?? null);
+
+  if (!auth) return null;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -40,73 +93,118 @@ export default function PerfilTab() {
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
           Meu Perfil
         </Text>
-        <Pressable
-          style={({ pressed }) => [
+        <View
+          style={[
             styles.avatarIconBtn,
-            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: colors.card, borderColor: colors.border },
             Platform.OS === "web" && webShadow,
           ]}
         >
           <User size={20} color={colors.primary} strokeWidth={1.8} />
-        </Pressable>
+        </View>
       </View>
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Main profile card — logged-in user */}
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
             <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
-              <User size={52} color={colors.primary} strokeWidth={1.4} />
+              {usuario ? (
+                <Text style={[styles.avatarInitials, { color: colors.primary }]}>
+                  {getInitials(usuario.nome)}
+                </Text>
+              ) : (
+                <User size={52} color={colors.primary} strokeWidth={1.4} />
+              )}
             </View>
 
             <Text style={[styles.userName, { color: colors.foreground }]}>
-              Arthur Costa
+              {usuario?.nome ?? "—"}
+            </Text>
+
+            <Text style={[styles.userEmail, { color: colors.mutedForeground }]}>
+              {usuario?.email ?? ""}
             </Text>
 
             <View style={styles.tagsRow}>
               <View style={[styles.tag, { backgroundColor: "#FFF1DD" }]}>
-                <Text style={[styles.tagText, { color: "#B07A3A" }]}>Paciente - Menor</Text>
+                <Text style={[styles.tagText, { color: "#B07A3A" }]}>
+                  {usuario ? TIPO_LABEL[usuario.tipoUsuario] : "—"}
+                </Text>
               </View>
             </View>
 
-            <View style={styles.tagsRow}>
-              <View style={[styles.tag, { backgroundColor: colors.aqua }]}>
-                <Text style={[styles.tagText, { color: colors.tint }]}>8 anos - TDAH</Text>
-              </View>
-            </View>
-          </View>
-        </SoftCard>
-
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-          Trocar de perfil
-        </Text>
-
-        <SoftCard style={styles.switchCard} padding={16}>
-          <View style={styles.switchCardInner}>
-            <View style={[styles.switchAvatar, { backgroundColor: colors.mint }]}>
-              <User size={28} color={colors.tint} strokeWidth={1.8} />
-            </View>
-
-            <View style={styles.switchInfo}>
-              <Text style={[styles.switchName, { color: colors.foreground }]}>
-                Beatriz Costa
-              </Text>
+            {(usuario?.diagnostico || age) && (
               <View style={styles.tagsRow}>
-                <View style={[styles.tagSmall, { backgroundColor: colors.mint }]}>
-                  <Text style={[styles.tagTextSmall, { color: colors.tint }]}>Responsável</Text>
-                </View>
+                {age && (
+                  <View style={[styles.tag, { backgroundColor: colors.aqua }]}>
+                    <Text style={[styles.tagText, { color: colors.tint }]}>{age}</Text>
+                  </View>
+                )}
+                {usuario?.diagnostico && (
+                  <View style={[styles.tag, { backgroundColor: colors.secondary }]}>
+                    <Text style={[styles.tagText, { color: colors.softPurple }]}>
+                      {usuario.diagnostico}
+                    </Text>
+                  </View>
+                )}
               </View>
-              <Text style={[styles.switchSubtitle, { color: colors.mutedForeground }]}>
-                Mãe
-              </Text>
-            </View>
-
-            <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={1.8} />
+            )}
           </View>
         </SoftCard>
 
+        {/* Related profiles */}
+        {(loadingPerfis || perfis.length > 0) && (
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+            Trocar de perfil
+          </Text>
+        )}
+
+        {loadingPerfis ? (
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="small" color={colors.softPurple} />
+          </View>
+        ) : (
+          perfis.map((p) => {
+            const pAge = calcAge(p.dataNascimento ?? null);
+            return (
+              <SoftCard key={p.id} style={styles.switchCard} padding={16}>
+                <View style={styles.switchCardInner}>
+                  <View style={[styles.switchAvatar, { backgroundColor: colors.mint }]}>
+                    <Text style={[styles.switchInitials, { color: colors.tint }]}>
+                      {getInitials(p.nome)}
+                    </Text>
+                  </View>
+
+                  <View style={styles.switchInfo}>
+                    <Text style={[styles.switchName, { color: colors.foreground }]}>
+                      {p.nome}
+                    </Text>
+                    <View style={styles.tagsRow}>
+                      <View style={[styles.tagSmall, { backgroundColor: colors.mint }]}>
+                        <Text style={[styles.tagTextSmall, { color: colors.tint }]}>
+                          {TIPO_LABEL[p.tipoUsuario]}
+                        </Text>
+                      </View>
+                    </View>
+                    {(pAge || p.diagnostico) && (
+                      <Text style={[styles.switchSubtitle, { color: colors.mutedForeground }]}>
+                        {[pAge, p.diagnostico].filter(Boolean).join(" · ")}
+                      </Text>
+                    )}
+                  </View>
+
+                  <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={1.8} />
+                </View>
+              </SoftCard>
+            );
+          })
+        )}
+
+        {/* Add new profile */}
         <Pressable
           style={({ pressed }) => [
             styles.addCard,
@@ -127,11 +225,16 @@ export default function PerfilTab() {
           </View>
         </Pressable>
 
+        {/* Logout */}
         <Pressable
           onPress={handleLogout}
           style={({ pressed }) => [
             styles.logoutBtn,
-            { borderColor: "#FFCCCC", backgroundColor: pressed ? "#FFF0F0" : "#FFF5F5", opacity: pressed ? 0.85 : 1 },
+            {
+              borderColor: "#FFCCCC",
+              backgroundColor: pressed ? "#FFF0F0" : "#FFF5F5",
+              opacity: pressed ? 0.85 : 1,
+            },
           ]}
         >
           <LogOut size={18} color="#C0392B" strokeWidth={1.8} />
@@ -186,11 +289,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8,
   },
+  avatarInitials: { fontSize: 36, fontFamily: "Inter_700Bold" },
   userName: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
-  tagsRow: { flexDirection: "row", gap: 8, justifyContent: "center" },
+  userEmail: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: -4 },
+  tagsRow: { flexDirection: "row", gap: 8, justifyContent: "center", flexWrap: "wrap" },
   tag: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999 },
   tagText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   sectionTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginTop: 8 },
+  loadingRow: { alignItems: "center", paddingVertical: 20 },
   switchCard: { borderRadius: 20 },
   switchCardInner: { flexDirection: "row", alignItems: "center", gap: 14 },
   switchAvatar: {
@@ -200,6 +306,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  switchInitials: { fontSize: 18, fontFamily: "Inter_700Bold" },
   switchInfo: { flex: 1, gap: 4 },
   switchName: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
   tagSmall: {
