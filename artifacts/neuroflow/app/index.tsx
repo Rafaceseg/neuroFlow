@@ -135,7 +135,7 @@ export default function SplashScreen() {
         <Animated.View style={[styles.buttonArea, { opacity: buttonFade }]}>
           <AppButton
             label="Começar"
-            onPress={() => router.replace("/inicio")}
+            onPress={() => router.replace("/login")}
             variant="gradient"
           />
           <Text style={[styles.footer, { color: colors.mutedForeground }]}>

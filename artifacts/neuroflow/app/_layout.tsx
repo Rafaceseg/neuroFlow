@@ -29,6 +29,8 @@ function RootLayoutNav() {
       }}
     >
       <Stack.Screen name="index" />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="perfil" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen
         name="respirar"
