@@ -3,20 +3,33 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NeuroFlow API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: usuarios
+    description: User management
+  - name: diario
+    description: Emotion diary
+  - name: jogos
+    description: Games and activities
+  - name: desempenho
+    description: Game performance
+  - name: planos
+    description: Therapeutic plans
+  - name: escalas
+    description: Psychometric scales
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,305 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Authenticate user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /usuarios/me:
+    get:
+      operationId: getMe
+      tags: [usuarios]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsuarioProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /usuarios/{id}/perfis:
+    get:
+      operationId: getPerfilVinculados
+      tags: [usuarios]
+      summary: Get linked profiles for a user (e.g. responsible → patients)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of linked profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UsuarioProfile"
+
+  /diario:
+    get:
+      operationId: listDiario
+      tags: [diario]
+      summary: List emotion diary entries for a patient
+      parameters:
+        - name: idPaciente
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of diary entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DiarioEntry"
+    post:
+      operationId: createDiario
+      tags: [diario]
+      summary: Create a diary entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiarioInput"
+      responses:
+        "201":
+          description: Entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiarioEntry"
+
+  /diario/{id}:
+    get:
+      operationId: getDiario
+      tags: [diario]
+      summary: Get a single diary entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Diary entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiarioEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDiario
+      tags: [diario]
+      summary: Delete a diary entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /jogos:
+    get:
+      operationId: listJogos
+      tags: [jogos]
+      summary: List all games
+      responses:
+        "200":
+          description: List of games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Jogo"
+
+  /desempenho:
+    get:
+      operationId: listDesempenho
+      tags: [desempenho]
+      summary: List game performance records for a patient
+      parameters:
+        - name: idPaciente
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of performance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Desempenho"
+    post:
+      operationId: createDesempenho
+      tags: [desempenho]
+      summary: Record game performance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesempenhoInput"
+      responses:
+        "201":
+          description: Performance recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Desempenho"
+
+  /planos:
+    get:
+      operationId: listPlanos
+      tags: [planos]
+      summary: List therapeutic plans
+      parameters:
+        - name: idPaciente
+          in: query
+          schema:
+            type: integer
+        - name: idClinico
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of therapeutic plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanoTerapeutico"
+    post:
+      operationId: createPlano
+      tags: [planos]
+      summary: Create a therapeutic plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanoInput"
+      responses:
+        "201":
+          description: Plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanoTerapeutico"
+
+  /escalas:
+    get:
+      operationId: listEscalas
+      tags: [escalas]
+      summary: List psychometric scale results for a patient
+      parameters:
+        - name: idPaciente
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of scale results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EscalaPsicometrica"
+    post:
+      operationId: createEscala
+      tags: [escalas]
+      summary: Record a psychometric scale result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EscalaInput"
+      responses:
+        "201":
+          description: Scale result created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EscalaPsicometrica"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +346,201 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    LoginInput:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [nome, email, senha, tipoUsuario]
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+        dataNascimento:
+          type: ["string", "null"]
+        tipoUsuario:
+          type: string
+          enum: [Paciente, Responsavel, Clinico]
+
+    AuthResponse:
+      type: object
+      required: [token, usuario]
+      properties:
+        token:
+          type: string
+        usuario:
+          $ref: "#/components/schemas/UsuarioProfile"
+
+    UsuarioProfile:
+      type: object
+      required: [id, nome, email, tipoUsuario]
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        email:
+          type: string
+        dataNascimento:
+          type: ["string", "null"]
+        tipoUsuario:
+          type: string
+          enum: [Paciente, Responsavel, Clinico]
+        diagnostico:
+          type: ["string", "null"]
+        pontuacaoGame:
+          type: ["integer", "null"]
+
+    DiarioEntry:
+      type: object
+      required: [id, idPaciente, dataRegistro]
+      properties:
+        id:
+          type: integer
+        idPaciente:
+          type: integer
+        dataRegistro:
+          type: string
+        sentimento:
+          type: ["string", "null"]
+        descricao:
+          type: ["string", "null"]
+
+    DiarioInput:
+      type: object
+      required: [idPaciente]
+      properties:
+        idPaciente:
+          type: integer
+        sentimento:
+          type: string
+        descricao:
+          type: string
+
+    Jogo:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+        nomeJogo:
+          type: ["string", "null"]
+        categoria:
+          type: ["string", "null"]
+        descricao:
+          type: ["string", "null"]
+
+    Desempenho:
+      type: object
+      required: [id, idPaciente, idJogo, dataSessao]
+      properties:
+        id:
+          type: integer
+        idPaciente:
+          type: integer
+        idJogo:
+          type: integer
+        pontuacao:
+          type: ["integer", "null"]
+        tempoGasto:
+          type: ["string", "null"]
+        dataSessao:
+          type: string
+
+    DesempenhoInput:
+      type: object
+      required: [idPaciente, idJogo]
+      properties:
+        idPaciente:
+          type: integer
+        idJogo:
+          type: integer
+        pontuacao:
+          type: integer
+        tempoGasto:
+          type: string
+
+    PlanoTerapeutico:
+      type: object
+      required: [id, idClinico, idPaciente]
+      properties:
+        id:
+          type: integer
+        idClinico:
+          type: integer
+        idPaciente:
+          type: integer
+        objetivos:
+          type: ["string", "null"]
+        dataInicio:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+          enum: [Ativo, "Concluído", Suspenso, null]
+
+    PlanoInput:
+      type: object
+      required: [idClinico, idPaciente]
+      properties:
+        idClinico:
+          type: integer
+        idPaciente:
+          type: integer
+        objetivos:
+          type: string
+        dataInicio:
+          type: string
+        status:
+          type: string
+          enum: [Ativo, "Concluído", Suspenso]
+
+    EscalaPsicometrica:
+      type: object
+      required: [id, idPaciente]
+      properties:
+        id:
+          type: integer
+        idPaciente:
+          type: integer
+        tipoEscala:
+          type: ["string", "null"]
+        resultadoBruto:
+          nullable: true
+        interpretacao:
+          type: ["string", "null"]
+        dataAplicacao:
+          type: ["string", "null"]
+
+    EscalaInput:
+      type: object
+      required: [idPaciente]
+      properties:
+        idPaciente:
+          type: integer
+        tipoEscala:
+          type: string
+        resultadoBruto:
+          type: object
+        interpretacao:
+          type: string
+        dataAplicacao:
+          type: string

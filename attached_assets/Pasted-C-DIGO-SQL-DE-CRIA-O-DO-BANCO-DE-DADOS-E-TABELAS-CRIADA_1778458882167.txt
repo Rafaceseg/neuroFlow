@@ -1,0 +1,78 @@
+CÓDIGO SQL DE CRIAÇÃO DO BANCO DE DADOS E  TABELAS CRIADAS 
+ 
+-- Criação do Banco de Dados NeuroFlow 
+CREATE DATABASE IF NOT EXISTS neuroflow; 
+USE neuroflow; 
+-- Tabela de Usuário (Base para herança) 
+CREATE TABLE Usuario ( 
+id_usuario INT AUTO_INCREMENT PRIMARY KEY, 
+nome VARCHAR(100) NOT NULL, 
+email VARCHAR(100) UNIQUE NOT NULL, 
+senha VARCHAR(255) NOT NULL, 
+data_nascimento DATE, 
+tipo_usuario ENUM('Paciente', 'Responsavel', 'Clinico') NOT NULL 
+); 
+-- Tabela de Responsável (Herda de Usuario) 
+CREATE TABLE Responsavel ( 
+id_responsavel INT PRIMARY KEY, 
+cpf VARCHAR(14) UNIQUE, 
+telefone VARCHAR(20), 
+FOREIGN KEY (id_responsavel) REFERENCES Usuario(id_usuario) ON DELETE CASCADE 
+); 
+-- Tabela de Paciente (Herda de Usuario) 
+CREATE TABLE Paciente ( 
+id_paciente INT PRIMARY KEY, 
+id_responsavel INT, 
+diagnostico TEXT, 
+pontuacao_game INT DEFAULT 0, 
+FOREIGN KEY (id_paciente) REFERENCES Usuario(id_usuario) ON DELETE CASCADE, 
+FOREIGN KEY (id_responsavel) REFERENCES Responsavel(id_responsavel) ); 
+-- Tabela de Clínico (Herda de Usuario) 
+CREATE TABLE Clinico ( 
+id_clinico INT PRIMARY KEY, 
+registro_profissional VARCHAR(50) UNIQUE, -- CRP/CRM 
+especialidade VARCHAR(100), 
+FOREIGN KEY (id_clinico) REFERENCES Usuario(id_usuario) ON DELETE CASCADE ); 
+-- Tabela de Diário de Emoções 
+CREATE TABLE Diario_Emocoes ( 
+id_registro INT AUTO_INCREMENT PRIMARY KEY, 
+id_paciente INT NOT NULL, 
+data_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+sentimento VARCHAR(50),
+descricao TEXT, 
+FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente) ON DELETE CASCADE 
+); 
+-- Tabela de Jogos/Atividades 
+CREATE TABLE Jogo ( 
+id_jogo INT AUTO_INCREMENT PRIMARY KEY, 
+nome_jogo VARCHAR(100), 
+categoria VARCHAR(50), -- Ex: Foco, Memória 
+descricao TEXT 
+); 
+-- Tabela de Desempenho (Relaciona Paciente e Jogo) 
+CREATE TABLE Desempenho_Jogo ( 
+id_desempenho INT AUTO_INCREMENT PRIMARY KEY, 
+id_paciente INT NOT NULL, 
+id_jogo INT NOT NULL, 
+pontuacao INT, 
+tempo_gasto TIME, 
+data_sessao TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente), FOREIGN KEY (id_jogo) REFERENCES Jogo(id_jogo) 
+); 
+-- Tabela de Plano Terapêutico (Vínculo entre Clínico e Paciente) CREATE TABLE Plano_Terapeutico ( 
+id_plano INT AUTO_INCREMENT PRIMARY KEY, 
+id_clinico INT NOT NULL, 
+id_paciente INT NOT NULL, 
+objetivos TEXT, 
+data_inicio DATE, 
+status ENUM('Ativo', 'Concluído', 'Suspenso'), 
+FOREIGN KEY (id_clinico) REFERENCES Clinico(id_clinico), 
+FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente) ); 
+-- Tabela de Escalas Psicométricas (Resultados) 
+CREATE TABLE Escala_Psicometrica ( 
+id_escala INT AUTO_INCREMENT PRIMARY KEY, 
+id_paciente INT NOT NULL, 
+tipo_escala VARCHAR(100), -- Ex: SNAP-IV, ASRS18 
+resultado_bruto JSON, 
+interpretacao TEXT, 
+data_aplicacao DATE, 
+FOREIGN KEY (id_paciente) REFERENCES Paciente(id_paciente) );
