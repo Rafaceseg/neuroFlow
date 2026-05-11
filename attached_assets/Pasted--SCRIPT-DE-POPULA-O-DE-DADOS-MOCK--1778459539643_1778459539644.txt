@@ -1,0 +1,59 @@
+-- ==========================================================
+-- SCRIPT DE POPULAÇÃO DE DADOS MOCK - NEUROFLOW
+-- ==========================================================
+
+USE neuroflow;
+
+-- 1. CADASTRO DE CLÍNICO (PSICÓLOGO)
+INSERT INTO Usuario (nome, email, senha, data_nascimento, tipo_usuario) 
+VALUES ('Dra. Beatriz Rocha', 'beatriz.clinica@email.com', 'hash_senha_123', '1985-06-15', 'Clinico');
+SET @id_clinico = LAST_INSERT_ID();
+
+INSERT INTO Clinico (id_clinico, registro_profissional, especialidade) 
+VALUES (@id_clinico, 'CRP-06/12345', 'Neuropsicologia Infantil');
+
+
+-- 2. CADASTRO DE RESPONSÁVEL
+INSERT INTO Usuario (nome, email, senha, data_nascimento, tipo_usuario) 
+VALUES ('Marcos Souza', 'marcos.pai@email.com', 'hash_senha_456', '1980-03-20', 'Responsavel');
+SET @id_resp = LAST_INSERT_ID();
+
+INSERT INTO Responsavel (id_responsavel, cpf, telefone) 
+VALUES (@id_resp, '123.456.789-00', '(11) 98888-7777');
+
+
+-- 3. CADASTRO DE PACIENTE (VINCULADO AO RESPONSÁVEL)
+INSERT INTO Usuario (nome, email, senha, data_nascimento, tipo_usuario) 
+VALUES ('Lucas Souza', 'lucas.kids@email.com', 'hash_senha_789', '2015-10-10', 'Paciente');
+SET @id_paciente = LAST_INSERT_ID();
+
+INSERT INTO Paciente (id_paciente, id_responsavel, diagnostico, pontuacao_game) 
+VALUES (@id_paciente, @id_resp, 'TDAH Tipo Combinado', 150);
+
+
+-- 4. CADASTRO DE CONTEÚDO E ATIVIDADES (JOGO)
+INSERT INTO Jogo (nome_jogo, categoria, descricao) 
+VALUES ('Caça-Tesouro Espacial', 'Foco', 'Jogo de busca visual para estimular a atenção sustentada.');
+SET @id_jogo = LAST_INSERT_ID();
+
+
+-- 5. REGISTROS DE INTERAÇÃO (DIÁRIO, DESEMPENHO E PLANO)
+INSERT INTO Diario_Emocoes (id_paciente, sentimento, descricao) 
+VALUES (@id_paciente, 'Feliz', 'O Lucas se sentiu muito motivado após completar a tarefa de matemática.');
+
+INSERT INTO Desempenho_Jogo (id_paciente, id_jogo, pontuacao, tempo_gasto) 
+VALUES (@id_paciente, @id_jogo, 450, '00:05:30');
+
+INSERT INTO Plano_Terapeutico (id_clinico, id_paciente, objetivos, data_inicio, status) 
+VALUES (@id_clinico, @id_paciente, 'Melhorar o controle inibitório e reduzir impulsividade.', CURDATE(), 'Ativo');
+
+INSERT INTO Escala_Psicometrica (id_paciente, tipo_escala, resultado_bruto, interpretacao, data_aplicacao) 
+VALUES (@id_paciente, 'SNAP-IV', '{"pergunta1": 3, "pergunta2": 2, "pergunta3": 3}', 'Indicativos de desatenção moderada.', CURDATE());
+
+-- ==========================================================
+-- CONSULTA DE VERIFICAÇÃO (OPCIONAL)
+-- ==========================================================
+-- SELECT U.nome, P.diagnostico, R.cpf as cpf_responsavel 
+-- FROM Usuario U 
+-- JOIN Paciente P ON U.id_usuario = P.id_paciente
+-- JOIN Responsavel R ON P.id_responsavel = R.id_responsavel;

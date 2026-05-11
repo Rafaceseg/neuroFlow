@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { Eye, EyeOff } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   Image,
@@ -33,10 +33,7 @@ export default function LoginScreen() {
       <View
         style={[
           styles.container,
-          {
-            paddingTop: insets.top + 24,
-            paddingBottom: insets.bottom + 24,
-          },
+          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
         ]}
       >
         <View style={styles.logoArea}>
@@ -46,12 +43,8 @@ export default function LoginScreen() {
             style={styles.logo}
           />
           <View style={styles.titleRow}>
-            <Text style={[styles.titleNeuro, { color: colors.foreground }]}>
-              Neuro
-            </Text>
-            <Text style={[styles.titleFlow, { color: colors.primary }]}>
-              Flow
-            </Text>
+            <Text style={[styles.titleNeuro, { color: colors.foreground }]}>Neuro</Text>
+            <Text style={[styles.titleFlow, { color: colors.primary }]}>Flow</Text>
           </View>
           <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
             Seu fluxo mental, no seu ritmo.
@@ -67,10 +60,7 @@ export default function LoginScreen() {
             <View
               style={[
                 styles.inputWrapper,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                },
+                { backgroundColor: colors.card, borderColor: colors.border },
                 Platform.OS === "web" && webInputShadow,
               ]}
             >
@@ -89,10 +79,7 @@ export default function LoginScreen() {
               style={[
                 styles.inputWrapper,
                 styles.inputRow,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                },
+                { backgroundColor: colors.card, borderColor: colors.border },
                 Platform.OS === "web" && webInputShadow,
               ]}
             >
@@ -104,15 +91,12 @@ export default function LoginScreen() {
                 secureTextEntry={!senhaVisivel}
                 style={[styles.input, styles.inputFlex, { color: colors.foreground }]}
               />
-              <Pressable
-                onPress={() => setSenhaVisivel(!senhaVisivel)}
-                hitSlop={8}
-              >
-                <Feather
-                  name={senhaVisivel ? "eye-off" : "eye"}
-                  size={18}
-                  color={colors.mutedForeground}
-                />
+              <Pressable onPress={() => setSenhaVisivel(!senhaVisivel)} hitSlop={8}>
+                {senhaVisivel ? (
+                  <EyeOff size={18} color={colors.mutedForeground} strokeWidth={1.8} />
+                ) : (
+                  <Eye size={18} color={colors.mutedForeground} strokeWidth={1.8} />
+                )}
               </Pressable>
             </View>
 
@@ -132,20 +116,14 @@ export default function LoginScreen() {
 
           <View style={styles.dividerRow}>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-            <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>
-              ou
-            </Text>
+            <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>ou</Text>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
           </View>
 
           <Pressable
             style={({ pressed }) => [
               styles.googleBtn,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                opacity: pressed ? 0.88 : 1,
-              },
+              { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.88 : 1 },
               Platform.OS === "web" && webInputShadow,
             ]}
           >
@@ -169,9 +147,7 @@ export default function LoginScreen() {
               Ainda não tem conta?{" "}
             </Text>
             <Pressable>
-              <Text style={[styles.footerLink, { color: colors.primary }]}>
-                Criar conta
-              </Text>
+              <Text style={[styles.footerLink, { color: colors.primary }]}>Criar conta</Text>
             </Pressable>
           </View>
         </View>
@@ -181,138 +157,37 @@ export default function LoginScreen() {
 }
 
 const webInputShadow = {
-  boxShadow:
-    "0 1px 2px rgba(124,106,174,0.04), 0 4px 12px rgba(124,106,174,0.07)",
+  boxShadow: "0 1px 2px rgba(124,106,174,0.04), 0 4px 12px rgba(124,106,174,0.07)",
 } as unknown as object;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  container: {
-    flex: 1,
-    paddingHorizontal: 28,
-    justifyContent: "space-between",
-  },
-  logoArea: {
-    alignItems: "center",
-    gap: 4,
-  },
-  logo: {
-    width: 120,
-    height: 120,
-  },
-  titleRow: {
-    flexDirection: "row",
-    marginTop: 4,
-  },
-  titleNeuro: {
-    fontSize: 30,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-  },
-  titleFlow: {
-    fontSize: 30,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    textAlign: "center",
-    lineHeight: 20,
-    marginTop: 2,
-  },
-  formArea: {
-    gap: 16,
-  },
-  welcome: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  fields: {
-    gap: 12,
-  },
-  inputWrapper: {
-    borderRadius: 16,
-    borderWidth: 1.5,
-    paddingHorizontal: 18,
-    height: 56,
-    justifyContent: "center",
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  input: {
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-  },
-  inputFlex: {
-    flex: 1,
-  },
-  forgotRow: {
-    alignItems: "flex-end",
-  },
-  forgotText: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  enterBtn: {
-    width: "100%",
-  },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-  },
-  dividerText: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-  },
-  googleBtn: {
-    borderRadius: 16,
-    borderWidth: 1.5,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  googleInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  googleIconBg: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  googleLetter: {
-    color: "#FFFFFF",
-    fontFamily: "Inter_700Bold",
-    fontSize: 14,
-  },
-  googleText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  footerText: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-  },
-  footerLink: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
+  container: { flex: 1, paddingHorizontal: 28, justifyContent: "space-between" },
+  logoArea: { alignItems: "center", gap: 4 },
+  logo: { width: 120, height: 120 },
+  titleRow: { flexDirection: "row", marginTop: 4 },
+  titleNeuro: { fontSize: 30, fontFamily: "Inter_700Bold", letterSpacing: -0.5 },
+  titleFlow: { fontSize: 30, fontFamily: "Inter_700Bold", letterSpacing: -0.5 },
+  tagline: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20, marginTop: 2 },
+  formArea: { gap: 16 },
+  welcome: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 4 },
+  fields: { gap: 12 },
+  inputWrapper: { borderRadius: 16, borderWidth: 1.5, paddingHorizontal: 18, height: 56, justifyContent: "center" },
+  inputRow: { flexDirection: "row", alignItems: "center" },
+  input: { fontSize: 15, fontFamily: "Inter_400Regular" },
+  inputFlex: { flex: 1 },
+  forgotRow: { alignItems: "flex-end" },
+  forgotText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  enterBtn: { width: "100%" },
+  dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  googleBtn: { borderRadius: 16, borderWidth: 1.5, height: 56, justifyContent: "center", alignItems: "center" },
+  googleInner: { flexDirection: "row", alignItems: "center", gap: 12 },
+  googleIconBg: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  googleLetter: { color: "#FFFFFF", fontFamily: "Inter_700Bold", fontSize: 14 },
+  googleText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
+  footerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  footerLink: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
 });

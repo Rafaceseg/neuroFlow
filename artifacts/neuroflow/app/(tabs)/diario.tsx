@@ -1,4 +1,15 @@
-import { Feather } from "@expo/vector-icons";
+import {
+  AlertCircle,
+  Award,
+  Check,
+  Cloud,
+  CloudRain,
+  Edit3,
+  Moon,
+  Smile,
+  Sun,
+} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   Modal,
@@ -26,13 +37,13 @@ const initialGoals: Goal[] = [
   { id: "4", label: "Meditar", done: false },
 ];
 
-const emotions = [
-  { key: "feliz", label: "Feliz", icon: "smile" as const, color: "#F5C572" },
-  { key: "ansioso", label: "Ansioso", icon: "alert-circle" as const, color: "#D49A6A" },
-  { key: "cansado", label: "Cansado", icon: "moon" as const, color: "#B4A3D9" },
-  { key: "calmo", label: "Calmo", icon: "cloud" as const, color: "#7BB8C7" },
-  { key: "frustrado", label: "Frustrado", icon: "cloud-rain" as const, color: "#A78BBE" },
-  { key: "motivado", label: "Motivado", icon: "sun" as const, color: "#E8B86A" },
+const emotions: { key: string; label: string; Icon: LucideIcon; color: string }[] = [
+  { key: "feliz", label: "Feliz", Icon: Smile, color: "#F5C572" },
+  { key: "ansioso", label: "Ansioso", Icon: AlertCircle, color: "#D49A6A" },
+  { key: "cansado", label: "Cansado", Icon: Moon, color: "#B4A3D9" },
+  { key: "calmo", label: "Calmo", Icon: Cloud, color: "#7BB8C7" },
+  { key: "frustrado", label: "Frustrado", Icon: CloudRain, color: "#A78BBE" },
+  { key: "motivado", label: "Motivado", Icon: Sun, color: "#E8B86A" },
 ];
 
 export default function DiarioScreen() {
@@ -85,7 +96,7 @@ export default function DiarioScreen() {
                 },
               ]}
             >
-              {g.done && <Feather name="check" size={14} color="#fff" />}
+              {g.done && <Check size={14} color="#fff" strokeWidth={2.5} />}
             </View>
             <Text
               style={[
@@ -102,10 +113,7 @@ export default function DiarioScreen() {
         ))}
       </SoftCard>
 
-      <SoftCard
-        background={colors.mint}
-        style={{ marginTop: 18 }}
-      >
+      <SoftCard background={colors.mint} style={{ marginTop: 18 }}>
         <View style={styles.suggestionHeader}>
           <View style={[styles.tagDot, { backgroundColor: "#3F7765" }]} />
           <Text style={[styles.suggestionTag, { color: "#3F7765" }]}>
@@ -120,10 +128,8 @@ export default function DiarioScreen() {
 
       <SoftCard style={{ marginTop: 18 }}>
         <View style={styles.levelRow}>
-          <View
-            style={[styles.levelBadge, { backgroundColor: colors.secondary }]}
-          >
-            <Feather name="award" size={20} color={colors.softPurple} />
+          <View style={[styles.levelBadge, { backgroundColor: colors.secondary }]}>
+            <Award size={20} color={colors.softPurple} strokeWidth={1.8} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.levelTitle, { color: colors.foreground }]}>
@@ -148,7 +154,7 @@ export default function DiarioScreen() {
         <AppButton
           label="Registrar emoção"
           variant="primary"
-          iconLeft={<Feather name="edit-3" size={18} color="#fff" />}
+          iconLeft={<Edit3 size={18} color="#fff" strokeWidth={1.8} />}
           onPress={() => setOpen(true)}
         />
       </View>
@@ -159,10 +165,7 @@ export default function DiarioScreen() {
         transparent
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setOpen(false)}
-        >
+        <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
           <Pressable
             style={[styles.sheet, { backgroundColor: colors.background }]}
             onPress={(e) => e.stopPropagation()}
@@ -170,13 +173,8 @@ export default function DiarioScreen() {
             <View style={styles.sheetHandle} />
             {confirmed ? (
               <View style={styles.confirmBox}>
-                <View
-                  style={[
-                    styles.confirmIcon,
-                    { backgroundColor: colors.mint },
-                  ]}
-                >
-                  <Feather name="check" size={28} color="#3F7765" />
+                <View style={[styles.confirmIcon, { backgroundColor: colors.mint }]}>
+                  <Check size={28} color="#3F7765" strokeWidth={2.5} />
                 </View>
                 <Text style={[styles.confirmText, { color: colors.foreground }]}>
                   Emoção registrada
@@ -184,14 +182,10 @@ export default function DiarioScreen() {
               </View>
             ) : (
               <>
-                <Text
-                  style={[styles.sheetTitle, { color: colors.foreground }]}
-                >
+                <Text style={[styles.sheetTitle, { color: colors.foreground }]}>
                   Como você se sente?
                 </Text>
-                <Text
-                  style={[styles.sheetSub, { color: colors.mutedForeground }]}
-                >
+                <Text style={[styles.sheetSub, { color: colors.mutedForeground }]}>
                   Escolha uma emoção para registrar agora
                 </Text>
                 <View style={styles.emotionGrid}>
@@ -204,21 +198,14 @@ export default function DiarioScreen() {
                         style={({ pressed }) => [
                           styles.emotionChip,
                           {
-                            backgroundColor: isSel
-                              ? e.color + "33"
-                              : colors.card,
+                            backgroundColor: isSel ? e.color + "33" : colors.card,
                             borderColor: isSel ? e.color : colors.border,
                             opacity: pressed ? 0.85 : 1,
                           },
                         ]}
                       >
-                        <Feather name={e.icon} size={20} color={e.color} />
-                        <Text
-                          style={[
-                            styles.emotionLabel,
-                            { color: colors.foreground },
-                          ]}
-                        >
+                        <e.Icon size={20} color={e.color} strokeWidth={1.8} />
+                        <Text style={[styles.emotionLabel, { color: colors.foreground }]}>
                           {e.label}
                         </Text>
                       </Pressable>
@@ -243,155 +230,31 @@ export default function DiarioScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginTop: 6,
-  },
-  cardTitle: {
-    fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 12,
-  },
-  checklistItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingVertical: 10,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checklistText: {
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
-  },
-  suggestionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  tagDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 999,
-  },
-  suggestionTag: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-  },
-  suggestionText: {
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
-    lineHeight: 22,
-  },
-  levelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    marginBottom: 16,
-  },
-  levelBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  levelTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
-  levelSub: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
-  },
-  progressBarTrack: {
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: "#ECE7F5",
-    overflow: "hidden",
-  },
-  progressBarFill: {
-    height: "100%",
-    borderRadius: 999,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(45,42,61,0.35)",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    padding: 24,
-    paddingBottom: 40,
-  },
-  sheetHandle: {
-    width: 44,
-    height: 5,
-    borderRadius: 999,
-    backgroundColor: "#D6CFE6",
-    alignSelf: "center",
-    marginBottom: 18,
-  },
-  sheetTitle: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-  },
-  sheetSub: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginTop: 4,
-    marginBottom: 20,
-  },
-  emotionGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  emotionChip: {
-    flexBasis: "30%",
-    flexGrow: 1,
-    paddingVertical: 16,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderWidth: 1.5,
-  },
-  emotionLabel: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  confirmBox: {
-    alignItems: "center",
-    paddingVertical: 32,
-    gap: 18,
-  },
-  confirmIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  confirmText: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-  },
+  title: { fontSize: 28, fontFamily: "Inter_700Bold", letterSpacing: -0.4 },
+  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 6 },
+  cardTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold", marginBottom: 12 },
+  checklistItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10 },
+  checkbox: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  checklistText: { fontSize: 15, fontFamily: "Inter_500Medium" },
+  suggestionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+  tagDot: { width: 8, height: 8, borderRadius: 999 },
+  suggestionTag: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 0.4, textTransform: "uppercase" },
+  suggestionText: { fontSize: 15, fontFamily: "Inter_500Medium", lineHeight: 22 },
+  levelRow: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
+  levelBadge: { width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  levelTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  levelSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  progressBarTrack: { height: 8, borderRadius: 999, backgroundColor: "#ECE7F5", overflow: "hidden" },
+  progressBarFill: { height: "100%", borderRadius: 999 },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(45,42,61,0.35)", justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: 40 },
+  sheetHandle: { width: 44, height: 5, borderRadius: 999, backgroundColor: "#D6CFE6", alignSelf: "center", marginBottom: 18 },
+  sheetTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
+  sheetSub: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 20 },
+  emotionGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  emotionChip: { flexBasis: "30%", flexGrow: 1, paddingVertical: 16, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 6, borderWidth: 1.5 },
+  emotionLabel: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  confirmBox: { alignItems: "center", paddingVertical: 32, gap: 18 },
+  confirmIcon: { width: 72, height: 72, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  confirmText: { fontSize: 18, fontFamily: "Inter_600SemiBold" },
 });

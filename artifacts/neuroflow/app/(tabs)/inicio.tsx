@@ -1,5 +1,18 @@
-import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import {
+  BarChart2,
+  CheckCircle,
+  Droplet,
+  Meh,
+  Moon,
+  Smile,
+  Sun,
+  Target,
+  TrendingUp,
+  User,
+  Wind,
+} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -13,7 +26,7 @@ type MoodKey = "cansado" | "neutro" | "bem" | "motivado";
 interface Mood {
   key: MoodKey;
   label: string;
-  icon: keyof typeof Feather.glyphMap;
+  Icon: LucideIcon;
   bg: string;
   fg: string;
 }
@@ -24,10 +37,10 @@ export default function InicioScreen() {
   const [selectedMood, setSelectedMood] = useState<MoodKey>("bem");
 
   const moods: Mood[] = [
-    { key: "cansado", label: "Cansado", icon: "moon", bg: colors.lilac, fg: "#5C4F7A" },
-    { key: "neutro", label: "Neutro", icon: "meh", bg: colors.cream, fg: "#7A6A2E" },
-    { key: "bem", label: "Bem", icon: "smile", bg: colors.mint, fg: "#3F7765" },
-    { key: "motivado", label: "Motivado", icon: "sun", bg: colors.softYellow, fg: "#7A6420" },
+    { key: "cansado", label: "Cansado", Icon: Moon, bg: colors.lilac, fg: "#5C4F7A" },
+    { key: "neutro", label: "Neutro", Icon: Meh, bg: colors.cream, fg: "#7A6A2E" },
+    { key: "bem", label: "Bem", Icon: Smile, bg: colors.mint, fg: "#3F7765" },
+    { key: "motivado", label: "Motivado", Icon: Sun, bg: colors.softYellow, fg: "#7A6420" },
   ];
 
   return (
@@ -42,7 +55,7 @@ export default function InicioScreen() {
           </Text>
         </View>
         <View style={[styles.avatar, { backgroundColor: colors.secondary }]}>
-          <Feather name="user" size={22} color={colors.softPurple} />
+          <User size={22} color={colors.softPurple} strokeWidth={1.8} />
         </View>
       </View>
 
@@ -63,7 +76,7 @@ export default function InicioScreen() {
                 },
               ]}
             >
-              <Feather name={m.icon} size={22} color={m.fg} />
+              <m.Icon size={22} color={m.fg} strokeWidth={1.8} />
               <Text style={[styles.moodLabel, { color: m.fg }]}>{m.label}</Text>
             </Pressable>
           );
@@ -74,36 +87,24 @@ export default function InicioScreen() {
         <Text style={[styles.cardTitle, { color: colors.foreground }]}>
           Seu dia
         </Text>
-        <DayItem
-          icon="check-circle"
-          color={colors.softPurple}
-          text="3 tarefas pendentes"
-        />
-        <DayItem icon="target" color={colors.primary} text="Meta: ler por 10 minutos" />
-        <DayItem icon="droplet" color="#7BB8C7" text="Lembrete: beber água" />
+        <DayItem Icon={CheckCircle} color={colors.softPurple} text="3 tarefas pendentes" />
+        <DayItem Icon={Target} color={colors.primary} text="Meta: ler por 10 minutos" />
+        <DayItem Icon={Droplet} color="#7BB8C7" text="Lembrete: beber água" />
       </SoftCard>
 
       <SoftCard style={styles.cardSpacing}>
         <Text style={[styles.cardTitle, { color: colors.foreground }]}>
           Seu progresso
         </Text>
-        <DayItem
-          icon="trending-up"
-          color="#D49A6A"
-          text="3 dias registrando emoções"
-        />
-        <DayItem
-          icon="bar-chart-2"
-          color={colors.softPurple}
-          text="Humor médio da semana: positivo"
-        />
+        <DayItem Icon={TrendingUp} color="#D49A6A" text="3 dias registrando emoções" />
+        <DayItem Icon={BarChart2} color={colors.softPurple} text="Humor médio da semana: positivo" />
       </SoftCard>
 
       <View style={{ marginTop: 24 }}>
         <AppButton
           label="Respirar por 2 minutos"
           variant="gradient"
-          iconLeft={<Feather name="wind" size={18} color="#fff" />}
+          iconLeft={<Wind size={18} color="#fff" strokeWidth={1.8} />}
           onPress={() => router.push("/respirar")}
         />
       </View>
@@ -112,11 +113,11 @@ export default function InicioScreen() {
 }
 
 function DayItem({
-  icon,
+  Icon,
   color,
   text,
 }: {
-  icon: keyof typeof Feather.glyphMap;
+  Icon: LucideIcon;
   color: string;
   text: string;
 }) {
@@ -124,7 +125,7 @@ function DayItem({
   return (
     <View style={styles.dayItem}>
       <View style={[styles.dayIcon, { backgroundColor: color + "22" }]}>
-        <Feather name={icon} size={16} color={color} />
+        <Icon size={16} color={color} strokeWidth={1.8} />
       </View>
       <Text style={[styles.dayText, { color: colors.foreground }]}>{text}</Text>
     </View>

@@ -1,6 +1,6 @@
-import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
+import { BookOpen, Heart, Home, Target } from "lucide-react-native";
 import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
@@ -61,36 +61,28 @@ export default function TabLayout() {
         name="inicio"
         options={{
           title: "Início",
-          tabBarIcon: ({ color }) => (
-            <Feather name="home" size={20} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <Home size={20} color={color} strokeWidth={1.8} />,
         }}
       />
       <Tabs.Screen
         name="diario"
         options={{
           title: "Diário",
-          tabBarIcon: ({ color }) => (
-            <Feather name="book-open" size={20} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <BookOpen size={20} color={color} strokeWidth={1.8} />,
         }}
       />
       <Tabs.Screen
         name="metas"
         options={{
           title: "Metas",
-          tabBarIcon: ({ color }) => (
-            <Feather name="target" size={20} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <Target size={20} color={color} strokeWidth={1.8} />,
         }}
       />
       <Tabs.Screen
         name="profissionais"
         options={{
           title: "Profissionais",
-          tabBarIcon: ({ color }) => (
-            <Feather name="heart" size={20} color={color} />
-          ),
+          tabBarIcon: ({ color }) => <Heart size={20} color={color} strokeWidth={1.8} />,
         }}
       />
     </Tabs>
