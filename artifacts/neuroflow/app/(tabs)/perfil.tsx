@@ -1,4 +1,5 @@
-import { ChevronRight, Plus, User } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { ChevronRight, LogOut, Plus, User } from "lucide-react-native";
 import React from "react";
 import {
   Platform,
@@ -12,11 +13,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SoftCard } from "@/components/SoftCard";
 import { WaveBackground } from "@/components/WaveBackground";
+import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function PerfilTab() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/login");
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -117,6 +126,17 @@ export default function PerfilTab() {
             </Text>
           </View>
         </Pressable>
+
+        <Pressable
+          onPress={handleLogout}
+          style={({ pressed }) => [
+            styles.logoutBtn,
+            { borderColor: "#FFCCCC", backgroundColor: pressed ? "#FFF0F0" : "#FFF5F5", opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <LogOut size={18} color="#C0392B" strokeWidth={1.8} />
+          <Text style={styles.logoutText}>Sair da conta</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -214,4 +234,15 @@ const styles = StyleSheet.create({
   addTextArea: { gap: 2 },
   addTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   addSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  logoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    paddingVertical: 16,
+    marginTop: 8,
+  },
+  logoutText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#C0392B" },
 });
