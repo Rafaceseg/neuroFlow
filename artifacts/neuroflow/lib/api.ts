@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 function getApiBase(): string {
@@ -5,7 +6,8 @@ function getApiBase(): string {
     const hostname = window.location.hostname.replace(".expo.", ".");
     return `${window.location.protocol}//${hostname}/api`;
   }
-  return process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:80/api";
+  const extra = Constants.expoConfig?.extra as { apiUrl?: string } | undefined;
+  return extra?.apiUrl ?? "http://localhost:80/api";
 }
 
 export const API_BASE = getApiBase();
