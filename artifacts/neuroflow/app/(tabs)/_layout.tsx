@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
-import { BookOpen, Heart, Home, Target } from "lucide-react-native";
+import { BookOpen, Heart, Home, Target, User } from "lucide-react-native";
 import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
@@ -83,6 +83,13 @@ export default function TabLayout() {
         options={{
           title: "Profissionais",
           tabBarIcon: ({ color }) => <Heart size={20} color={color} strokeWidth={1.8} />,
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: "Perfil",
+          tabBarIcon: ({ color }) => <User size={20} color={color} strokeWidth={1.8} />,
         }}
       />
     </Tabs>
