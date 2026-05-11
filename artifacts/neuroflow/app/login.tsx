@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Platform,
   Pressable,
@@ -15,16 +16,40 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/AppButton";
 import { WaveBackground } from "@/components/WaveBackground";
+import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { apiLogin } from "@/lib/api";
 
 export default function LoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [senhaVisivel, setSenhaVisivel] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !senha) {
+      setError("Preencha e-mail e senha.");
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      const data = await apiLogin(trimmedEmail, senha);
+      await login(data);
+      router.replace("/(tabs)/inicio");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erro ao fazer login");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -60,7 +85,7 @@ export default function LoginScreen() {
             <View
               style={[
                 styles.inputWrapper,
-                { backgroundColor: colors.card, borderColor: colors.border },
+                { backgroundColor: colors.card, borderColor: error && !email ? "#E57373" : colors.border },
                 Platform.OS === "web" && webInputShadow,
               ]}
             >
@@ -68,9 +93,10 @@ export default function LoginScreen() {
                 placeholder="E-mail"
                 placeholderTextColor={colors.mutedForeground}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(v) => { setEmail(v); setError(null); }}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                autoCorrect={false}
                 style={[styles.input, { color: colors.foreground }]}
               />
             </View>
@@ -79,7 +105,7 @@ export default function LoginScreen() {
               style={[
                 styles.inputWrapper,
                 styles.inputRow,
-                { backgroundColor: colors.card, borderColor: colors.border },
+                { backgroundColor: colors.card, borderColor: error && !senha ? "#E57373" : colors.border },
                 Platform.OS === "web" && webInputShadow,
               ]}
             >
@@ -87,7 +113,7 @@ export default function LoginScreen() {
                 placeholder="Senha"
                 placeholderTextColor={colors.mutedForeground}
                 value={senha}
-                onChangeText={setSenha}
+                onChangeText={(v) => { setSenha(v); setError(null); }}
                 secureTextEntry={!senhaVisivel}
                 style={[styles.input, styles.inputFlex, { color: colors.foreground }]}
               />
@@ -100,6 +126,12 @@ export default function LoginScreen() {
               </Pressable>
             </View>
 
+            {error ? (
+              <View style={[styles.errorBox, { backgroundColor: "#FFF0F0", borderColor: "#FFCCCC" }]}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+
             <Pressable style={styles.forgotRow}>
               <Text style={[styles.forgotText, { color: colors.primary }]}>
                 Esqueceu a senha?
@@ -107,12 +139,27 @@ export default function LoginScreen() {
             </Pressable>
           </View>
 
-          <AppButton
-            label="Entrar"
-            variant="gradient"
-            onPress={() => router.replace("/(tabs)/inicio")}
-            style={styles.enterBtn}
-          />
+          <Pressable
+            onPress={handleLogin}
+            disabled={loading}
+            style={({ pressed }) => [
+              styles.enterBtn,
+              { opacity: pressed || loading ? 0.85 : 1 },
+            ]}
+          >
+            <LinearGradient
+              colors={["#9ED0C9", "#C5B4E3"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.enterGradient}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={styles.enterLabel}>Entrar</Text>
+              )}
+            </LinearGradient>
+          </Pressable>
 
           <View style={styles.dividerRow}>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
@@ -176,9 +223,13 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: "row", alignItems: "center" },
   input: { fontSize: 15, fontFamily: "Inter_400Regular" },
   inputFlex: { flex: 1 },
+  errorBox: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10 },
+  errorText: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#C0392B", textAlign: "center" },
   forgotRow: { alignItems: "flex-end" },
   forgotText: { fontSize: 13, fontFamily: "Inter_500Medium" },
-  enterBtn: { width: "100%" },
+  enterBtn: { borderRadius: 999, overflow: "hidden" },
+  enterGradient: { height: 56, alignItems: "center", justifyContent: "center" },
+  enterLabel: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   dividerLine: { flex: 1, height: 1 },
   dividerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
