@@ -1,9 +1,8 @@
 import { useRouter } from "expo-router";
-import { ChevronRight, LogOut, User } from "lucide-react-native";
+import { ChevronRight, LogOut } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -98,15 +97,6 @@ export default function PerfilTab() {
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>
           Meu Perfil
         </Text>
-        <View
-          style={[
-            styles.avatarIconBtn,
-            { backgroundColor: colors.card, borderColor: colors.border },
-            Platform.OS === "web" && webShadow,
-          ]}
-        >
-          <User size={20} color={colors.primary} strokeWidth={1.8} />
-        </View>
       </View>
 
       <ScrollView
@@ -115,22 +105,6 @@ export default function PerfilTab() {
       >
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
-            <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
-              {usuario?.fotoUrl ? (
-                <Image
-                  source={{ uri: usuario.fotoUrl }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                />
-              ) : usuario ? (
-                <Text style={[styles.avatarInitials, { color: colors.primary }]}>
-                  {getInitials(usuario.nome)}
-                </Text>
-              ) : (
-                <User size={52} color={colors.primary} strokeWidth={1.4} />
-              )}
-            </View>
-
             <Text style={[styles.userName, { color: colors.foreground }]}>
               {usuario?.nome ?? "—"}
             </Text>
@@ -183,17 +157,9 @@ export default function PerfilTab() {
               <SoftCard key={p.id} style={styles.switchCard} padding={16}>
                 <View style={styles.switchCardInner}>
                   <View style={[styles.switchAvatar, { backgroundColor: colors.mint }]}>
-                    {p.fotoUrl ? (
-                      <Image
-                        source={{ uri: p.fotoUrl }}
-                        style={styles.switchAvatarImage}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <Text style={[styles.switchInitials, { color: colors.tint }]}>
-                        {getInitials(p.nome)}
-                      </Text>
-                    )}
+                    <Text style={[styles.switchInitials, { color: colors.tint }]}>
+                      {getInitials(p.nome)}
+                    </Text>
                   </View>
 
                   <View style={styles.switchInfo}>
