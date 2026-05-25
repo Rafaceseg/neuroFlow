@@ -76,7 +76,7 @@ export async function fetchPlanos(filter: {
 export async function fetchClinicos(): Promise<ClinicoItem[]> {
   const { data, error } = await supabase
     .from("clinico")
-    .select("id, especialidade, registro_profissional, usuarios(nome, email)");
+    .select("id, especialidade, registro_profissional, usuarios(nome, email, foto_url)");
 
   if (error) throw new Error(error.message);
 

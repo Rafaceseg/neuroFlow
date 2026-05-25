@@ -121,6 +121,7 @@ export default function RegisterScreen() {
       const { error: insertError } = await supabase.from("usuarios").insert({
         id:              userId,
         nome:            trimNome,
+        email:           trimEmail,
         tipo_usuario:    tipoUsuario,
         data_nascimento: dataNascFormatted,
         status:          "pendente",
