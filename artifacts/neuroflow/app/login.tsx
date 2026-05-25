@@ -5,8 +5,10 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -57,14 +59,19 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <WaveBackground />
 
-      <View
-        style={[
+      <ScrollView
+        contentContainerStyle={[
           styles.container,
           { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
         ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.logoArea}>
           <Image
@@ -175,8 +182,8 @@ export default function LoginScreen() {
             </Pressable>
           </View>
         </View>
-      </View>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -186,7 +193,7 @@ const webInputShadow = {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  container: { flex: 1, paddingHorizontal: 28, justifyContent: "space-between" },
+  container: { flexGrow: 1, paddingHorizontal: 28, justifyContent: "space-between" },
   logoArea: { alignItems: "center", gap: 4 },
   logo: { width: 120, height: 120 },
   titleRow: { flexDirection: "row", marginTop: 4 },

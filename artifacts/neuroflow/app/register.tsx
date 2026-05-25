@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -211,26 +212,30 @@ export default function RegisterScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <WaveBackground />
 
-      <View style={[styles.headerRow, { paddingTop: insets.top + 12, paddingHorizontal: 24 }]}>
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={12}
-          style={({ pressed }) => [
-            styles.backBtn,
-            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <ArrowLeft size={18} color={colors.foreground} strokeWidth={2} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Criar conta</Text>
-        <View style={{ width: 38 }} />
-      </View>
-
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
+        <View style={[styles.headerRow, { paddingTop: insets.top + 12, paddingHorizontal: 24 }]}>
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={12}
+            style={({ pressed }) => [
+              styles.backBtn,
+              { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <ArrowLeft size={18} color={colors.foreground} strokeWidth={2} />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Criar conta</Text>
+          <View style={{ width: 38 }} />
+        </View>
+
+        <ScrollView
+          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           Comece sua jornada de autocuidado
         </Text>
@@ -386,7 +391,8 @@ export default function RegisterScreen() {
             <Text style={[styles.footerLink, { color: colors.primary }]}>Entrar</Text>
           </Pressable>
         </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -470,6 +476,7 @@ const webShadow = {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  flex: { flex: 1 },
   headerRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 8,
   },
