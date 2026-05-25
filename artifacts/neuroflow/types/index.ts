@@ -9,6 +9,7 @@ export interface UsuarioProfile {
   tipoUsuario: TipoUsuario;
   diagnostico: string | null;
   pontuacaoGame: number | null;
+  fotoUrl: string | null;
 }
 
 export interface AuthState {

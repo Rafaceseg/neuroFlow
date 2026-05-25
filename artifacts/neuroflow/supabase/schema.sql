@@ -7,11 +7,12 @@ CREATE TYPE public.status_plano AS ENUM ('Ativo', 'Concluído', 'Suspenso');
 
 -- Tabela usuarios (vinculada ao auth.users)
 CREATE TABLE public.usuarios (
-  id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  nome        VARCHAR(100) NOT NULL,
+  id              UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  nome            VARCHAR(100) NOT NULL,
   data_nascimento DATE,
-  tipo_usuario public.tipo_usuario NOT NULL DEFAULT 'Paciente',
-  created_at  TIMESTAMPTZ DEFAULT NOW()
+  tipo_usuario    public.tipo_usuario NOT NULL DEFAULT 'Paciente',
+  foto_url        TEXT,
+  created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- Tabela responsavel

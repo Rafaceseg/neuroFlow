@@ -95,7 +95,7 @@ export async function fetchLinkedPacientes(
   const { data, error } = await supabase
     .from("paciente")
     .select(
-      "id, diagnostico, pontuacao_game, usuarios(nome, email, data_nascimento, tipo_usuario)",
+      "id, diagnostico, pontuacao_game, usuarios(nome, email, data_nascimento, tipo_usuario, foto_url)",
     )
     .eq("id_responsavel", idResponsavel);
 
@@ -109,5 +109,6 @@ export async function fetchLinkedPacientes(
     tipoUsuario: r.usuarios?.tipo_usuario ?? "Paciente",
     diagnostico: r.diagnostico ?? null,
     pontuacaoGame: r.pontuacao_game ?? null,
+    fotoUrl: r.usuarios?.foto_url ?? null,
   }));
 }

@@ -23,7 +23,7 @@ async function fetchUsuarioProfile(
 ): Promise<UsuarioProfile> {
   const { data: u, error } = await supabase
     .from("usuarios")
-    .select("id, nome, data_nascimento, tipo_usuario")
+    .select("id, nome, data_nascimento, tipo_usuario, foto_url")
     .eq("id", userId)
     .single();
 
@@ -50,6 +50,7 @@ async function fetchUsuarioProfile(
     tipoUsuario: u.tipo_usuario as TipoUsuario,
     diagnostico,
     pontuacaoGame,
+    fotoUrl: (u as any).foto_url ?? null,
   };
 }
 

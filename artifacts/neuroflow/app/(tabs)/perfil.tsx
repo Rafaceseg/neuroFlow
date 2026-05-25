@@ -3,6 +3,7 @@ import { ChevronRight, LogOut, User } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -115,7 +116,13 @@ export default function PerfilTab() {
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
             <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
-              {usuario ? (
+              {usuario?.fotoUrl ? (
+                <Image
+                  source={{ uri: usuario.fotoUrl }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : usuario ? (
                 <Text style={[styles.avatarInitials, { color: colors.primary }]}>
                   {getInitials(usuario.nome)}
                 </Text>
@@ -176,9 +183,17 @@ export default function PerfilTab() {
               <SoftCard key={p.id} style={styles.switchCard} padding={16}>
                 <View style={styles.switchCardInner}>
                   <View style={[styles.switchAvatar, { backgroundColor: colors.mint }]}>
-                    <Text style={[styles.switchInitials, { color: colors.tint }]}>
-                      {getInitials(p.nome)}
-                    </Text>
+                    {p.fotoUrl ? (
+                      <Image
+                        source={{ uri: p.fotoUrl }}
+                        style={styles.switchAvatarImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Text style={[styles.switchInitials, { color: colors.tint }]}>
+                        {getInitials(p.nome)}
+                      </Text>
+                    )}
                   </View>
 
                   <View style={styles.switchInfo}>
@@ -243,7 +258,8 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 24, gap: 16 },
   mainCard: { alignItems: "center", borderRadius: 26, overflow: "hidden" },
   mainCardInner: { alignItems: "center", paddingVertical: 32, paddingHorizontal: 24, gap: 10, width: "100%" },
-  avatarCircle: { width: 110, height: 110, borderRadius: 55, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  avatarCircle: { width: 110, height: 110, borderRadius: 55, alignItems: "center", justifyContent: "center", marginBottom: 8, overflow: "hidden" },
+  avatarImage: { width: 110, height: 110, borderRadius: 55 },
   avatarInitials: { fontSize: 36, fontFamily: "Inter_700Bold" },
   userName: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
   userEmail: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: -4 },
@@ -254,7 +270,8 @@ const styles = StyleSheet.create({
   loadingRow: { alignItems: "center", paddingVertical: 20 },
   switchCard: { borderRadius: 20 },
   switchCardInner: { flexDirection: "row", alignItems: "center", gap: 14 },
-  switchAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  switchAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  switchAvatarImage: { width: 56, height: 56, borderRadius: 28 },
   switchInitials: { fontSize: 18, fontFamily: "Inter_700Bold" },
   switchInfo: { flex: 1, gap: 4 },
   switchName: { fontSize: 16, fontFamily: "Inter_600SemiBold" },

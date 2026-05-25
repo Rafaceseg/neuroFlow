@@ -159,34 +159,6 @@ export default function LoginScreen() {
             </LinearGradient>
           </Pressable>
 
-          <View style={styles.dividerRow}>
-            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-            <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>ou</Text>
-            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-          </View>
-
-          <Pressable
-            style={({ pressed }) => [
-              styles.googleBtn,
-              { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.88 : 1 },
-              Platform.OS === "web" && webInputShadow,
-            ]}
-          >
-            <View style={styles.googleInner}>
-              <LinearGradient
-                colors={["#4285F4", "#EA4335"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.googleIconBg}
-              >
-                <Text style={styles.googleLetter}>G</Text>
-              </LinearGradient>
-              <Text style={[styles.googleText, { color: colors.foreground }]}>
-                Entrar com o Google
-              </Text>
-            </View>
-          </Pressable>
-
           <View style={styles.footerRow}>
             <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
               Ainda não tem conta?{" "}
@@ -228,14 +200,6 @@ const styles = StyleSheet.create({
   enterBtn: { borderRadius: 999, overflow: "hidden" },
   enterGradient: { height: 56, alignItems: "center", justifyContent: "center" },
   enterLabel: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
-  dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  dividerLine: { flex: 1, height: 1 },
-  dividerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  googleBtn: { borderRadius: 16, borderWidth: 1.5, height: 56, justifyContent: "center", alignItems: "center" },
-  googleInner: { flexDirection: "row", alignItems: "center", gap: 12 },
-  googleIconBg: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  googleLetter: { color: "#FFFFFF", fontFamily: "Inter_700Bold", fontSize: 14 },
-  googleText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
   footerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   footerLink: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
