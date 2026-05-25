@@ -24,7 +24,7 @@ import { useColors } from "@/hooks/useColors";
 import { fetchDiarioEntries, fetchPlanos } from "@/lib/db";
 import type { DiarioEntry, PlanoItem } from "@/types";
 
-type MoodKey = "cansado" | "neutro" | "bem" | "motivado";
+type MoodKey = "cansado" | "triste" | "bem" | "melhorando";
 
 interface Mood {
   key: MoodKey;
@@ -63,10 +63,10 @@ export default function InicioScreen() {
   const [loading, setLoading] = useState(true);
 
   const moods: Mood[] = [
-    { key: "cansado", label: "Cansado", Icon: Moon, bg: colors.lilac, fg: "#5C4F7A" },
-    { key: "neutro", label: "Neutro", Icon: Meh, bg: colors.cream, fg: "#7A6A2E" },
-    { key: "bem", label: "Bem", Icon: Smile, bg: colors.mint, fg: "#3F7765" },
-    { key: "motivado", label: "Motivado", Icon: Sun, bg: colors.softYellow, fg: "#7A6420" },
+    { key: "cansado",    label: "Cansado",    Icon: Moon,  bg: "#E2CEF1", fg: "#5C3A8A" },
+    { key: "triste",     label: "Triste",     Icon: Meh,   bg: "#F5E0B5", fg: "#8B5E00" },
+    { key: "bem",        label: "Bem",        Icon: Smile, bg: "#C0F8C9", fg: "#1E6B35" },
+    { key: "melhorando", label: "Melhorando", Icon: Sun,   bg: "#FAE565", fg: "#6B4D00" },
   ];
 
   const fetchData = useCallback(async () => {
