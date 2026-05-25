@@ -3,6 +3,7 @@ import { ChevronRight, LogOut } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -106,9 +107,17 @@ export default function PerfilTab() {
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
             <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
-              <Text style={[styles.avatarInitials, { color: colors.primary }]}>
-                {usuario ? getInitials(usuario.nome) : "?"}
-              </Text>
+              {usuario?.fotoUrl ? (
+                <Image
+                  source={{ uri: usuario.fotoUrl }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={[styles.avatarInitials, { color: colors.primary }]}>
+                  {usuario ? getInitials(usuario.nome) : "?"}
+                </Text>
+              )}
             </View>
 
             <Text style={[styles.userName, { color: colors.foreground }]}>
