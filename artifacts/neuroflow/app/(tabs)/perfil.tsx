@@ -105,6 +105,12 @@ export default function PerfilTab() {
       >
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
+            <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
+              <Text style={[styles.avatarInitials, { color: colors.primary }]}>
+                {usuario ? getInitials(usuario.nome) : "?"}
+              </Text>
+            </View>
+
             <Text style={[styles.userName, { color: colors.foreground }]}>
               {usuario?.nome ?? "—"}
             </Text>
@@ -224,9 +230,9 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingTop: 24, gap: 16 },
   mainCard: { alignItems: "center", borderRadius: 26, overflow: "hidden" },
   mainCardInner: { alignItems: "center", paddingVertical: 32, paddingHorizontal: 24, gap: 10, width: "100%" },
-  avatarCircle: { width: 110, height: 110, borderRadius: 55, alignItems: "center", justifyContent: "center", marginBottom: 8, overflow: "hidden" },
-  avatarImage: { width: 110, height: 110, borderRadius: 55 },
-  avatarInitials: { fontSize: 36, fontFamily: "Inter_700Bold" },
+  avatarCircle: { width: 140, height: 140, borderRadius: 70, alignItems: "center", justifyContent: "center", marginBottom: 8, overflow: "hidden" },
+  avatarImage: { width: 140, height: 140, borderRadius: 70 },
+  avatarInitials: { fontSize: 48, fontFamily: "Inter_700Bold" },
   userName: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
   userEmail: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: -4 },
   tagsRow: { flexDirection: "row", gap: 8, justifyContent: "center", flexWrap: "wrap" },
