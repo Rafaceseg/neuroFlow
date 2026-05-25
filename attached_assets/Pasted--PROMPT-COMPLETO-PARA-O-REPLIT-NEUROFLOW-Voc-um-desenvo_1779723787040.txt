@@ -1,0 +1,483 @@
+# PROMPT COMPLETO PARA O REPLIT — NEUROFLOW
+
+Você é um desenvolvedor senior Fullstack especializado em:
+
+* React Native
+* Expo
+* Supabase
+* TypeScript
+* Expo Router
+* Mobile Architecture
+* Performance
+* Bug Fix
+* Production Apps
+
+Sua missão é transformar COMPLETAMENTE o projeto NeuroFlow em um aplicativo profissional e funcional para Android/iOS, mantendo EXATAMENTE o design atual, sem alterar cores, layout, espaçamentos ou estilo visual.
+
+# OBJETIVO PRINCIPAL
+
+Corrigir TODOS os bugs do projeto e integrar completamente com Supabase.
+
+O projeto deve funcionar:
+
+* no Expo Go
+* Android
+* iOS
+* APK
+* produção
+* fora da rede local
+
+---
+
+# CONFIGURAÇÃO DO SUPABASE
+
+---
+
+SUPABASE_URL:
+https://pauzxnmxteqzqgrawzuj.supabase.co
+
+SUPABASE_ANON_KEY:
+sb_publishable_Ix_v1-cyjta1X0bDhaW8nw_eFaruHyG
+
+PROJECT_REF:
+pauzxnmxteqzqgrawzuj
+
+---
+
+# REGRAS IMPORTANTES
+
+---
+
+1. NÃO alterar o design
+2. NÃO mudar UI/UX
+3. NÃO mudar identidade visual
+4. NÃO remover funcionalidades
+5. NÃO simplificar telas
+6. Corrigir tudo mantendo aparência original
+7. Código deve ficar limpo e profissional
+8. Usar TypeScript corretamente
+9. Corrigir todos os imports quebrados
+10. Corrigir toda navegação
+
+---
+
+# TAREFAS OBRIGATÓRIAS
+
+---
+
+# 1. REMOVER DEPENDÊNCIAS DO REPLIT
+
+Remover tudo relacionado a:
+
+* @workspace
+* api-client-react
+* dependências mockadas
+* arquivos temporários
+* configs inválidas
+
+Remover também:
+
+* caches
+* arquivos irrelevantes
+* configs antigas
+
+---
+
+# 2. INSTALAR DEPENDÊNCIAS NECESSÁRIAS
+
+---
+
+Executar:
+
+npm install @supabase/supabase-js
+npm install react-native-url-polyfill
+npm install @react-native-async-storage/async-storage
+npm install react-hook-form
+npm install zod
+npm install @hookform/resolvers
+npm install zustand
+npm install @tanstack/react-query
+npm install expo-secure-store
+npm install expo-notifications
+npm install react-native-safe-area-context
+npm install react-native-screens
+npm install react-native-gesture-handler
+
+---
+
+# 3. CONFIGURAR EXPO
+
+---
+
+Corrigir:
+
+* package.json
+* app.json
+* babel.config.js
+* tsconfig.json
+* metro.config.js
+
+Garantir compatibilidade total com:
+
+* Expo SDK 54
+* Android
+* Expo Go
+
+---
+
+# 4. CONFIGURAR SUPABASE
+
+---
+
+Criar:
+
+lib/supabase.ts
+
+Usar:
+
+* persistSession
+* autoRefreshToken
+* AsyncStorage
+
+Criar .env:
+
+EXPO_PUBLIC_SUPABASE_URL=https://pauzxnmxteqzqgrawzuj.supabase.co
+
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_Ix_v1-cyjta1X0bDhaW8nw_eFaruHyG
+
+---
+
+# 5. AUTHENTICATION
+
+---
+
+Implementar autenticação REAL.
+
+Criar:
+
+* login funcional
+* registro funcional
+* logout funcional
+* sessão persistente
+* proteção de rotas
+
+Usar:
+
+supabase.auth.signInWithPassword
+
+supabase.auth.signUp
+
+supabase.auth.signOut
+
+---
+
+# 6. TELA DE REGISTRO
+
+---
+
+Criar tela COMPLETA de registro integrada ao projeto.
+
+Campos:
+
+* nome
+* email
+* senha
+* confirmar senha
+* tipo_usuario
+
+Tipos:
+
+* Paciente
+* Responsavel
+* Clinico
+
+Validar:
+
+* email
+* senha
+* confirmação
+* campos vazios
+
+Após cadastro:
+
+* criar usuário no auth.users
+* criar usuário na tabela usuarios
+* login automático
+* redirecionar dashboard
+
+---
+
+# 7. CONTEXT DE AUTH
+
+---
+
+Criar AuthContext profissional.
+
+Funções:
+
+* signIn
+* signUp
+* signOut
+* loading
+* user
+* session
+* refreshUser
+
+Persistir login automaticamente.
+
+---
+
+# 8. SQL SUPABASE
+
+---
+
+Adaptar banco para usar auth.users.
+
+NÃO usar senha_hash manual.
+
+Usar UUID.
+
+Criar:
+
+* usuarios
+* diario_emocional
+* consultas
+* metas_diarias
+* planos_terapeuticos
+* responsaveis_pacientes
+
+Ativar:
+
+* RLS
+* Policies
+
+---
+
+# 9. BOTÃO DE MENOS NAS EMOÇÕES
+
+---
+
+Adicionar botão “menos” nas emoções.
+
+Sem alterar design.
+
+Função:
+
+* diminuir intensidade emocional
+* remover emoção
+* reduzir contador
+* atualizar estado corretamente
+
+Corrigir qualquer bug relacionado.
+
+---
+
+# 10. CORRIGIR TODOS OS BUGS
+
+---
+
+Corrigir:
+
+* loading infinito
+* navegação quebrada
+* hooks inválidos
+* imports errados
+* warnings
+* erros TypeScript
+* erros Expo
+* estados inconsistentes
+* crashes
+* telas sem proteção
+* loops de renderização
+* erros de autenticação
+* erros de sessão
+
+---
+
+# 11. NAVEGAÇÃO
+
+---
+
+Organizar:
+
+app/(auth)
+app/(protected)
+
+Proteger rotas privadas.
+
+Redirecionar corretamente.
+
+---
+
+# 12. REACT QUERY
+
+---
+
+Configurar React Query globalmente.
+
+Resolver:
+
+* cache
+* refetch
+* sincronização
+* performance
+
+---
+
+# 13. ZUSTAND
+
+---
+
+Criar stores globais para:
+
+* auth
+* usuário
+* emoções
+* metas
+* consultas
+
+---
+
+# 14. RESPONSIVIDADE
+
+---
+
+Garantir funcionamento em:
+
+* celulares pequenos
+* tablets
+* Android
+* iOS
+
+---
+
+# 15. PERFORMANCE
+
+---
+
+Otimizar:
+
+* renders
+* hooks
+* listas
+* imagens
+* estados
+
+---
+
+# 16. EAS BUILD
+
+---
+
+Configurar:
+
+eas.json
+
+Compatível com:
+
+eas build -p android
+
+---
+
+# 17. APK
+
+---
+
+Garantir geração funcional de APK.
+
+---
+
+# 18. ESTRUTURA FINAL
+
+---
+
+Estrutura final obrigatória:
+
+app/
+components/
+contexts/
+hooks/
+lib/
+services/
+store/
+types/
+assets/
+supabase/
+
+---
+
+# 19. RESULTADO FINAL
+
+---
+
+O projeto deve terminar:
+
+* sem bugs
+* compilando
+* funcionando no Expo Go
+* funcionando em APK
+* integrado ao Supabase
+* login funcionando
+* cadastro funcionando
+* persistência funcionando
+* banco funcionando
+* navegação funcionando
+* sem warnings
+* sem erros
+* produção ready
+
+---
+
+# 20. COMANDOS FINAIS
+
+---
+
+Após terminar:
+
+rodar:
+
+npm install
+
+depois:
+
+npx expo install --fix
+
+depois:
+
+npx expo start -c
+
+Corrigir automaticamente qualquer erro restante.
+
+---
+
+# 21. ENTREGAR
+
+---
+
+Ao final:
+
+1. entregar projeto completo
+2. entregar ZIP final
+3. entregar APK se possível
+4. garantir funcionamento completo
+5. não deixar código mockado
+6. não deixar funções fake
+7. não deixar TODO/FIXME
+
+---
+
+# 22. IMPORTANTE
+
+---
+
+NÃO alterar o design visual do NeuroFlow.
+
+Apenas:
+
+* corrigir
+* integrar
+* profissionalizar
+* otimizar
+* tornar funcional
+
+Mantendo 100% da aparência original.

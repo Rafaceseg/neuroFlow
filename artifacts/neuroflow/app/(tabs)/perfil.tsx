@@ -204,26 +204,7 @@ export default function PerfilTab() {
           })
         )}
 
-        {/* Add new profile */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.addCard,
-            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.88 : 1 },
-            Platform.OS === "web" && webShadow,
-          ]}
-        >
-          <View style={[styles.addIconCircle, { backgroundColor: colors.secondary }]}>
-            <Plus size={22} color={colors.primary} strokeWidth={2} />
-          </View>
-          <View style={styles.addTextArea}>
-            <Text style={[styles.addTitle, { color: colors.foreground }]}>
-              Adicionar novo perfil
-            </Text>
-            <Text style={[styles.addSubtitle, { color: colors.mutedForeground }]}>
-              Conecte ou crie outro perfil
-            </Text>
-          </View>
-        </Pressable>
+        
 
         {/* Logout */}
         <Pressable
