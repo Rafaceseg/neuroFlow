@@ -3,6 +3,7 @@ import { ArrowRight, Search, Stethoscope } from "lucide-react-native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -141,7 +142,11 @@ export default function ProfissionaisScreen() {
             <SoftCard key={c.id} style={{ marginBottom: 14 }}>
               <View style={styles.cardHead}>
                 <View style={[styles.avatar, { backgroundColor: avatarColorFromId(c.id) }]}>
-                  <Text style={styles.avatarText}>{initials(c.nome)}</Text>
+                  {c.fotoUrl ? (
+                    <Image source={{ uri: c.fotoUrl }} style={styles.avatarImage} />
+                  ) : (
+                    <Text style={styles.avatarText}>{initials(c.nome)}</Text>
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.name, { color: colors.foreground }]}>{c.nome}</Text>
@@ -165,6 +170,7 @@ export default function ProfissionaisScreen() {
                       name: c.nome,
                       specialty: c.especialidade ?? "",
                       initials: initials(c.nome),
+                      fotoUrl: c.fotoUrl ?? "",
                     },
                   })
                 }
@@ -196,7 +202,8 @@ const styles = StyleSheet.create({
   emptyBox: { alignItems: "center", paddingVertical: 24, gap: 12 },
   emptyText: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
-  avatar: { width: 48, height: 48, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 48, height: 48, borderRadius: 999, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  avatarImage: { width: 48, height: 48, borderRadius: 999 },
   avatarText: { fontFamily: "Inter_600SemiBold", color: "#4A4660", fontSize: 14 },
   name: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   specialty: { fontSize: 12, fontFamily: "Inter_500Medium", marginTop: 2 },

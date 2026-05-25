@@ -86,6 +86,7 @@ export async function fetchClinicos(): Promise<ClinicoItem[]> {
     email: r.usuarios?.email ?? "",
     especialidade: r.especialidade ?? null,
     registroProfissional: r.registro_profissional ?? null,
+    fotoUrl: r.usuarios?.foto_url ?? null,
   }));
 }
 

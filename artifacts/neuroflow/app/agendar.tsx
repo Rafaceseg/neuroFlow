@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, Check, MapPin, Video } from "lucide-react-native";
 import React, { useState } from "react";
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,7 +39,7 @@ export default function AgendarScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ name?: string; specialty?: string; initials?: string }>();
+  const params = useLocalSearchParams<{ name?: string; specialty?: string; initials?: string; fotoUrl?: string }>();
 
   const [day, setDay] = useState(2);
   const [time, setTime] = useState("10:30");
@@ -91,7 +92,11 @@ export default function AgendarScreen() {
         <SoftCard>
           <View style={styles.proRow}>
             <View style={[styles.proAvatar, { backgroundColor: colors.lilac }]}>
-              <Text style={styles.proInitials}>{params.initials ?? "CR"}</Text>
+              {params.fotoUrl ? (
+                <Image source={{ uri: params.fotoUrl }} style={styles.proAvatarImage} />
+              ) : (
+                <Text style={styles.proInitials}>{params.initials ?? "CR"}</Text>
+              )}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.proName, { color: colors.foreground }]}>
@@ -191,7 +196,8 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   closeBtn: { width: 40, height: 40, borderRadius: 999, alignItems: "center", justifyContent: "center", shadowColor: "#7C6AAE", shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   proRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  proAvatar: { width: 52, height: 52, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  proAvatar: { width: 52, height: 52, borderRadius: 999, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  proAvatarImage: { width: 52, height: 52, borderRadius: 999 },
   proInitials: { fontFamily: "Inter_600SemiBold", color: "#4A4660", fontSize: 15 },
   proName: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
   proSpecialty: { fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },

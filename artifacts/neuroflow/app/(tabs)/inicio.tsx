@@ -14,7 +14,7 @@ import {
 } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppButton } from "@/components/AppButton";
 import { ScreenContainer } from "@/components/ScreenContainer";
@@ -112,7 +112,11 @@ export default function InicioScreen() {
           </Text>
         </View>
         <View style={[styles.avatar, { backgroundColor: colors.secondary }]}>
-          <User size={22} color={colors.softPurple} strokeWidth={1.8} />
+          {usuario?.fotoUrl ? (
+            <Image source={{ uri: usuario.fotoUrl }} style={styles.avatarImage} />
+          ) : (
+            <User size={22} color={colors.softPurple} strokeWidth={1.8} />
+          )}
         </View>
       </View>
 
@@ -223,7 +227,8 @@ const styles = StyleSheet.create({
   greetingRow: { flexDirection: "row", alignItems: "center", marginBottom: 24 },
   hello: { fontSize: 26, fontFamily: "Inter_700Bold", letterSpacing: -0.4 },
   helloSub: { fontSize: 14, fontFamily: "Inter_400Regular", marginTop: 6 },
-  avatar: { width: 46, height: 46, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 46, height: 46, borderRadius: 999, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  avatarImage: { width: 46, height: 46, borderRadius: 999 },
   moodGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 8 },
   moodChip: {
     flexBasis: "47%", flexGrow: 1, borderRadius: 22, paddingVertical: 18,

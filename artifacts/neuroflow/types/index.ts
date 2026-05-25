@@ -42,4 +42,5 @@ export interface ClinicoItem {
   email: string;
   especialidade: string | null;
   registroProfissional: string | null;
+  fotoUrl: string | null;
 }
