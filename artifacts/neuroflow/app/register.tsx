@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,33 +20,56 @@ import { supabase } from "@/lib/supabase";
 import type { TipoUsuario } from "@/types";
 
 const TIPOS: { key: TipoUsuario; label: string; desc: string }[] = [
-  { key: "Paciente", label: "Paciente", desc: "Acompanho minha saúde mental" },
-  { key: "Responsavel", label: "Responsável", desc: "Cuido de alguém com TDAH" },
-  { key: "Clinico", label: "Clínico", desc: "Profissional de saúde" },
+  { key: "Paciente",   label: "Paciente",    desc: "Acompanho minha saúde mental" },
+  { key: "Responsavel",label: "Responsável", desc: "Cuido de alguém com TDAH" },
+  { key: "Clinico",    label: "Clínico",     desc: "Profissional de saúde" },
 ];
+
+function parseDateBR(val: string): string | null {
+  const m = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) return null;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+function formatDateInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
 
 export default function RegisterScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [confirmarSenha, setConfirmarSenha] = useState("");
-  const [tipoUsuario, setTipoUsuario] = useState<TipoUsuario>("Paciente");
-  const [senhaVisivel, setSenhaVisivel] = useState(false);
-  const [confirmarVisivel, setConfirmarVisivel] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [emailSent, setEmailSent] = useState(false);
+  const [nome,               setNome]               = useState("");
+  const [email,              setEmail]              = useState("");
+  const [dataNasc,           setDataNasc]           = useState("");
+  const [senha,              setSenha]              = useState("");
+  const [confirmarSenha,     setConfirmarSenha]     = useState("");
+  const [tipoUsuario,        setTipoUsuario]        = useState<TipoUsuario>("Paciente");
+
+  // Paciente
+  const [diagnostico,        setDiagnostico]        = useState("");
+  // Clínico
+  const [registro,           setRegistro]           = useState("");
+  const [especialidade,      setEspecialidade]      = useState("");
+
+  const [senhaVisivel,       setSenhaVisivel]       = useState(false);
+  const [confirmarVisivel,   setConfirmarVisivel]   = useState(false);
+  const [loading,            setLoading]            = useState(false);
+  const [error,              setError]              = useState<string | null>(null);
+  const [done,               setDone]               = useState(false);
+
+  const clear = () => setError(null);
 
   const handleRegister = async () => {
-    const trimmedNome = nome.trim();
-    const trimmedEmail = email.trim();
+    const trimNome  = nome.trim();
+    const trimEmail = email.trim();
 
-    if (!trimmedNome || !trimmedEmail || !senha || !confirmarSenha) {
-      setError("Preencha todos os campos.");
+    if (!trimNome || !trimEmail || !senha || !confirmarSenha) {
+      setError("Preencha todos os campos obrigatórios.");
       return;
     }
     if (senha.length < 6) {
@@ -57,12 +81,27 @@ export default function RegisterScreen() {
       return;
     }
 
+    let dataNascFormatted: string | null = null;
+    if (dataNasc.trim()) {
+      dataNascFormatted = parseDateBR(dataNasc.trim());
+      if (!dataNascFormatted) {
+        setError("Data de nascimento inválida. Use o formato DD/MM/AAAA.");
+        return;
+      }
+    }
+
+    if (tipoUsuario === "Clinico" && !registro.trim()) {
+      setError("Informe o registro profissional (CRM/CRP/CRO).");
+      return;
+    }
+
     setError(null);
     setLoading(true);
 
     try {
+      // 1. Criar conta no Supabase Auth
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email: trimmedEmail,
+        email: trimEmail,
         password: senha,
       });
 
@@ -73,34 +112,62 @@ export default function RegisterScreen() {
 
       const userId = data.session?.user.id ?? data.user?.id;
       if (!userId) {
-        setEmailSent(true);
+        setDone(true);
         return;
       }
 
+      // 2. Criar perfil em public.usuarios
       const { error: insertError } = await supabase.from("usuarios").insert({
-        id: userId,
-        nome: trimmedNome,
-        tipo_usuario: tipoUsuario,
+        id:              userId,
+        nome:            trimNome,
+        tipo_usuario:    tipoUsuario,
+        data_nascimento: dataNascFormatted,
+        status:          "pendente",
       });
 
       if (insertError) {
-        setError("Conta criada mas perfil falhou. Tente fazer login.");
+        setError("Conta criada mas perfil falhou: " + insertError.message);
         return;
       }
 
+      // 3. Criar linha na tabela específica do tipo
       if (tipoUsuario === "Paciente") {
-        await supabase.from("paciente").insert({ id: userId });
+        await supabase.from("paciente").insert({
+          id: userId,
+          diagnostico: diagnostico.trim() || null,
+        });
       } else if (tipoUsuario === "Responsavel") {
         await supabase.from("responsavel").insert({ id: userId });
       } else if (tipoUsuario === "Clinico") {
-        await supabase.from("clinico").insert({ id: userId });
+        await supabase.from("clinico").insert({
+          id:                    userId,
+          registro_profissional: registro.trim() || null,
+          especialidade:         especialidade.trim() || null,
+        });
       }
 
-      if (data.session) {
-        router.replace("/(tabs)/inicio");
-      } else {
-        setEmailSent(true);
+      // 4. Notificar admin por e-mail
+      try {
+        const apiBase = `https://${process.env.EXPO_PUBLIC_DOMAIN}`;
+        await fetch(`${apiBase}/api/registrar-notificacao`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId,
+            nome:                trimNome,
+            email:               trimEmail,
+            tipoUsuario,
+            dataNascimento:      dataNasc.trim() || null,
+            diagnostico:         diagnostico.trim() || null,
+            registroProfissional: registro.trim() || null,
+            especialidade:       especialidade.trim() || null,
+          }),
+        });
+      } catch {
+        // e-mail falhou mas o cadastro foi feito — não bloquear o usuário
       }
+
+      setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao criar conta");
     } finally {
@@ -108,37 +175,38 @@ export default function RegisterScreen() {
     }
   };
 
-  if (emailSent) {
+  // ──────────── Tela de confirmação ────────────
+  if (done) {
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
         <WaveBackground />
-        <View style={[styles.emailSentBox, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 }]}>
-          <View style={[styles.emailIcon, { backgroundColor: colors.mint }]}>
-            <Text style={styles.emailIconText}>✉️</Text>
+        <View style={[styles.doneBox, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 }]}>
+          <View style={[styles.doneIcon, { backgroundColor: "#E2CEF1" }]}>
+            <Text style={styles.doneEmoji}>📋</Text>
           </View>
-          <Text style={[styles.emailSentTitle, { color: colors.foreground }]}>
-            Verifique seu e-mail
+          <Text style={[styles.doneTitle, { color: colors.foreground }]}>
+            Cadastro enviado!
           </Text>
-          <Text style={[styles.emailSentSub, { color: colors.mutedForeground }]}>
-            Enviamos um link de confirmação para{"\n"}
+          <Text style={[styles.doneSub, { color: colors.mutedForeground }]}>
+            Seu cadastro está sendo revisado.{"\n"}
+            Você receberá acesso assim que o{"\n"}
             <Text style={{ color: colors.primary, fontFamily: "Inter_600SemiBold" }}>
-              {email}
+              administrador aprovar
             </Text>
+            {" "}sua conta.
           </Text>
           <Pressable
             onPress={() => router.replace("/login")}
-            style={({ pressed }) => [
-              styles.backToLoginBtn,
-              { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
-            ]}
+            style={({ pressed }) => [styles.doneBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
           >
-            <Text style={styles.backToLoginText}>Ir para o Login</Text>
+            <Text style={styles.doneBtnText}>Ir para o Login</Text>
           </Pressable>
         </View>
       </View>
     );
   }
 
+  // ──────────── Formulário ────────────
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <WaveBackground />
@@ -147,7 +215,10 @@ export default function RegisterScreen() {
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [
+            styles.backBtn,
+            { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+          ]}
         >
           <ArrowLeft size={18} color={colors.foreground} strokeWidth={2} />
         </Pressable>
@@ -164,79 +235,50 @@ export default function RegisterScreen() {
           Comece sua jornada de autocuidado
         </Text>
 
-        <View style={styles.fields}>
-          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <TextInput
-              placeholder="Nome completo"
-              placeholderTextColor={colors.mutedForeground}
+        {/* ── Dados básicos ── */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Dados pessoais</Text>
+          <View style={styles.fields}>
+            <Field
+              placeholder="Nome completo *"
               value={nome}
-              onChangeText={(v) => { setNome(v); setError(null); }}
+              onChangeText={(v) => { setNome(v); clear(); }}
               autoCapitalize="words"
-              style={[styles.input, { color: colors.foreground }]}
+              colors={colors}
             />
-          </View>
-
-          <View style={[styles.inputWrapper, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <TextInput
-              placeholder="E-mail"
-              placeholderTextColor={colors.mutedForeground}
+            <Field
+              placeholder="E-mail *"
               value={email}
-              onChangeText={(v) => { setEmail(v); setError(null); }}
+              onChangeText={(v) => { setEmail(v); clear(); }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              style={[styles.input, { color: colors.foreground }]}
+              colors={colors}
             />
-          </View>
-
-          <View style={[styles.inputWrapper, styles.inputRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <TextInput
-              placeholder="Senha"
-              placeholderTextColor={colors.mutedForeground}
-              value={senha}
-              onChangeText={(v) => { setSenha(v); setError(null); }}
-              secureTextEntry={!senhaVisivel}
-              style={[styles.input, styles.inputFlex, { color: colors.foreground }]}
+            <Field
+              placeholder="Data de nascimento (DD/MM/AAAA)"
+              value={dataNasc}
+              onChangeText={(v) => { setDataNasc(formatDateInput(v)); clear(); }}
+              keyboardType="number-pad"
+              colors={colors}
             />
-            <Pressable onPress={() => setSenhaVisivel(!senhaVisivel)} hitSlop={8}>
-              {senhaVisivel
-                ? <EyeOff size={18} color={colors.mutedForeground} strokeWidth={1.8} />
-                : <Eye size={18} color={colors.mutedForeground} strokeWidth={1.8} />}
-            </Pressable>
-          </View>
-
-          <View style={[styles.inputWrapper, styles.inputRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <TextInput
-              placeholder="Confirmar senha"
-              placeholderTextColor={colors.mutedForeground}
-              value={confirmarSenha}
-              onChangeText={(v) => { setConfirmarSenha(v); setError(null); }}
-              secureTextEntry={!confirmarVisivel}
-              style={[styles.input, styles.inputFlex, { color: colors.foreground }]}
-            />
-            <Pressable onPress={() => setConfirmarVisivel(!confirmarVisivel)} hitSlop={8}>
-              {confirmarVisivel
-                ? <EyeOff size={18} color={colors.mutedForeground} strokeWidth={1.8} />
-                : <Eye size={18} color={colors.mutedForeground} strokeWidth={1.8} />}
-            </Pressable>
           </View>
         </View>
 
-        <Text style={[styles.tipoLabel, { color: colors.foreground }]}>
-          Perfil de acesso
-        </Text>
+        {/* ── Tipo de perfil ── */}
+        <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Perfil de acesso *</Text>
         <View style={styles.tipoGrid}>
           {TIPOS.map((t) => {
             const active = tipoUsuario === t.key;
             return (
               <Pressable
                 key={t.key}
-                onPress={() => setTipoUsuario(t.key)}
+                onPress={() => { setTipoUsuario(t.key); clear(); }}
                 style={({ pressed }) => [
                   styles.tipoCard,
                   {
                     backgroundColor: active ? colors.secondary : colors.card,
-                    borderColor: active ? colors.softPurple : colors.border,
+                    borderColor:     active ? colors.softPurple : colors.border,
                     opacity: pressed ? 0.85 : 1,
                   },
                 ]}
@@ -252,11 +294,72 @@ export default function RegisterScreen() {
           })}
         </View>
 
-        {error && (
+        {/* ── Campos condicionais ── */}
+        {tipoUsuario === "Paciente" && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Informações clínicas</Text>
+            <View style={styles.fields}>
+              <Field
+                placeholder="Diagnóstico (ex: TDAH, Autismo)"
+                value={diagnostico}
+                onChangeText={(v) => { setDiagnostico(v); clear(); }}
+                autoCapitalize="sentences"
+                colors={colors}
+              />
+            </View>
+          </View>
+        )}
+
+        {tipoUsuario === "Clinico" && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Dados profissionais</Text>
+            <View style={styles.fields}>
+              <Field
+                placeholder="Registro profissional (CRM/CRP/CRO) *"
+                value={registro}
+                onChangeText={(v) => { setRegistro(v); clear(); }}
+                autoCapitalize="characters"
+                colors={colors}
+              />
+              <Field
+                placeholder="Especialidade (ex: Neuropsicologia)"
+                value={especialidade}
+                onChangeText={(v) => { setEspecialidade(v); clear(); }}
+                autoCapitalize="sentences"
+                colors={colors}
+              />
+            </View>
+          </View>
+        )}
+
+        {/* ── Senha ── */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Segurança</Text>
+          <View style={styles.fields}>
+            <PasswordField
+              placeholder="Senha (mín. 6 caracteres) *"
+              value={senha}
+              onChangeText={(v) => { setSenha(v); clear(); }}
+              visible={senhaVisivel}
+              onToggle={() => setSenhaVisivel(!senhaVisivel)}
+              colors={colors}
+            />
+            <PasswordField
+              placeholder="Confirmar senha *"
+              value={confirmarSenha}
+              onChangeText={(v) => { setConfirmarSenha(v); clear(); }}
+              visible={confirmarVisivel}
+              onToggle={() => setConfirmarVisivel(!confirmarVisivel)}
+              colors={colors}
+            />
+          </View>
+        </View>
+
+        {error ? (
           <View style={[styles.errorBox, { backgroundColor: "#FFF0F0", borderColor: "#FFCCCC" }]}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
-        )}
+        ) : null}
 
         <Pressable
           onPress={handleRegister}
@@ -288,36 +391,122 @@ export default function RegisterScreen() {
   );
 }
 
+// ── Componentes auxiliares ──────────────────────────────────────────────────
+
+type ColorsType = ReturnType<typeof import("@/hooks/useColors").useColors>;
+
+function Field({
+  placeholder, value, onChangeText, colors, keyboardType, autoCapitalize, autoCorrect,
+}: {
+  placeholder: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  colors: ColorsType;
+  keyboardType?: React.ComponentProps<typeof TextInput>["keyboardType"];
+  autoCapitalize?: React.ComponentProps<typeof TextInput>["autoCapitalize"];
+  autoCorrect?: boolean;
+}) {
+  return (
+    <View
+      style={[
+        styles.inputWrapper,
+        { backgroundColor: colors.card, borderColor: colors.border },
+        Platform.OS === "web" && webShadow,
+      ]}
+    >
+      <TextInput
+        placeholder={placeholder}
+        placeholderTextColor={colors.mutedForeground}
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
+        style={[styles.input, { color: colors.foreground }]}
+      />
+    </View>
+  );
+}
+
+function PasswordField({
+  placeholder, value, onChangeText, visible, onToggle, colors,
+}: {
+  placeholder: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  colors: ColorsType;
+}) {
+  return (
+    <View
+      style={[
+        styles.inputWrapper,
+        styles.inputRow,
+        { backgroundColor: colors.card, borderColor: colors.border },
+        Platform.OS === "web" && webShadow,
+      ]}
+    >
+      <TextInput
+        placeholder={placeholder}
+        placeholderTextColor={colors.mutedForeground}
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={!visible}
+        style={[styles.input, styles.inputFlex, { color: colors.foreground }]}
+      />
+      <Pressable onPress={onToggle} hitSlop={8}>
+        {visible
+          ? <EyeOff size={18} color={colors.mutedForeground} strokeWidth={1.8} />
+          : <Eye    size={18} color={colors.mutedForeground} strokeWidth={1.8} />}
+      </Pressable>
+    </View>
+  );
+}
+
+const webShadow = {
+  boxShadow: "0 1px 2px rgba(124,106,174,0.04), 0 4px 12px rgba(124,106,174,0.07)",
+} as unknown as object;
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 8 },
-  backBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  headerRow: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 8,
+  },
+  backBtn: {
+    width: 38, height: 38, borderRadius: 19, borderWidth: 1.5,
+    alignItems: "center", justifyContent: "center",
+  },
   headerTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
-  scroll: { paddingHorizontal: 28, paddingTop: 16, gap: 16 },
-  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 8 },
-  fields: { gap: 12 },
-  inputWrapper: { borderRadius: 16, borderWidth: 1.5, paddingHorizontal: 18, height: 56, justifyContent: "center" },
+  scroll: { paddingHorizontal: 24, paddingTop: 12, gap: 14 },
+  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 4 },
+  section: { gap: 10 },
+  sectionLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
+  fields: { gap: 10 },
+  inputWrapper: {
+    borderRadius: 14, borderWidth: 1.5, paddingHorizontal: 16, height: 52, justifyContent: "center",
+  },
   inputRow: { flexDirection: "row", alignItems: "center" },
-  input: { fontSize: 15, fontFamily: "Inter_400Regular" },
+  input: { fontSize: 14, fontFamily: "Inter_400Regular" },
   inputFlex: { flex: 1 },
-  tipoLabel: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 4 },
-  tipoGrid: { gap: 10 },
-  tipoCard: { borderRadius: 16, borderWidth: 1.5, paddingHorizontal: 18, paddingVertical: 14, gap: 2 },
-  tipoTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  tipoGrid: { gap: 8 },
+  tipoCard: { borderRadius: 14, borderWidth: 1.5, paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  tipoTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   tipoDesc: { fontSize: 12, fontFamily: "Inter_400Regular" },
   errorBox: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10 },
   errorText: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#C0392B", textAlign: "center" },
-  submitBtn: { borderRadius: 999, overflow: "hidden", marginTop: 8 },
-  submitGradient: { height: 56, alignItems: "center", justifyContent: "center" },
+  submitBtn: { borderRadius: 999, overflow: "hidden", marginTop: 4 },
+  submitGradient: { height: 54, alignItems: "center", justifyContent: "center" },
   submitLabel: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
   footerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   footerLink: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  emailSentBox: { flex: 1, paddingHorizontal: 28, alignItems: "center", justifyContent: "center", gap: 20 },
-  emailIcon: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
-  emailIconText: { fontSize: 36 },
-  emailSentTitle: { fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
-  emailSentSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
-  backToLoginBtn: { borderRadius: 999, paddingHorizontal: 32, paddingVertical: 16, marginTop: 8 },
-  backToLoginText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  // done screen
+  doneBox: { flex: 1, paddingHorizontal: 28, alignItems: "center", justifyContent: "center", gap: 20 },
+  doneIcon: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
+  doneEmoji: { fontSize: 36 },
+  doneTitle: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center" },
+  doneSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 24 },
+  doneBtn: { borderRadius: 999, paddingHorizontal: 36, paddingVertical: 16, marginTop: 8 },
+  doneBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
 });

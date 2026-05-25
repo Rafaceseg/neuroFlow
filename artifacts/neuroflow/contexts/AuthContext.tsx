@@ -23,11 +23,13 @@ async function fetchUsuarioProfile(
 ): Promise<UsuarioProfile> {
   const { data: u, error } = await supabase
     .from("usuarios")
-    .select("id, nome, data_nascimento, tipo_usuario, foto_url")
+    .select("id, nome, data_nascimento, tipo_usuario, foto_url, status")
     .eq("id", userId)
     .single();
 
   if (error || !u) throw new Error("Perfil não encontrado");
+  if ((u as any).status === "pendente") throw new Error("conta_pendente");
+  if ((u as any).status === "rejeitado") throw new Error("conta_rejeitada");
 
   let diagnostico: string | null = null;
   let pontuacaoGame: number | null = null;
@@ -51,6 +53,7 @@ async function fetchUsuarioProfile(
     diagnostico,
     pontuacaoGame,
     fotoUrl: (u as any).foto_url ?? null,
+    status: ((u as any).status ?? "ativo") as import("@/types").StatusUsuario,
   };
 }
 

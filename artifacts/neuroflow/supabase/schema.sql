@@ -6,12 +6,15 @@ CREATE TYPE public.tipo_usuario AS ENUM ('Paciente', 'Responsavel', 'Clinico');
 CREATE TYPE public.status_plano AS ENUM ('Ativo', 'Concluído', 'Suspenso');
 
 -- Tabela usuarios (vinculada ao auth.users)
+CREATE TYPE public.status_usuario AS ENUM ('pendente', 'ativo', 'rejeitado');
+
 CREATE TABLE public.usuarios (
   id              UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   nome            VARCHAR(100) NOT NULL,
   data_nascimento DATE,
   tipo_usuario    public.tipo_usuario NOT NULL DEFAULT 'Paciente',
   foto_url        TEXT,
+  status          public.status_usuario NOT NULL DEFAULT 'pendente',
   created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 

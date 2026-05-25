@@ -77,27 +77,30 @@ INSERT INTO auth.identities (
 
 -- ========== 3. public.usuarios ==========
 
-INSERT INTO public.usuarios (id, nome, data_nascimento, tipo_usuario, foto_url) VALUES
+INSERT INTO public.usuarios (id, nome, data_nascimento, tipo_usuario, foto_url, status) VALUES
   (
     'aaaaaaaa-0000-0000-0000-000000000001',
     'Lucas Mendes',
     '2005-03-12',
     'Paciente',
-    'https://i.pravatar.cc/150?img=12'
+    'https://i.pravatar.cc/150?img=12',
+    'ativo'
   ),
   (
     'aaaaaaaa-0000-0000-0000-000000000002',
     'Ana Souza',
     '1982-07-24',
     'Responsavel',
-    'https://i.pravatar.cc/150?img=47'
+    'https://i.pravatar.cc/150?img=47',
+    'ativo'
   ),
   (
     'aaaaaaaa-0000-0000-0000-000000000003',
     'Dr. Rafael Costa',
     '1978-11-05',
     'Clinico',
-    'https://i.pravatar.cc/150?img=68'
+    'https://i.pravatar.cc/150?img=68',
+    'ativo'
   );
 
 -- ========== 4. Perfis específicos ==========

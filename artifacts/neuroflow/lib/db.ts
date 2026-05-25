@@ -110,5 +110,6 @@ export async function fetchLinkedPacientes(
     diagnostico: r.diagnostico ?? null,
     pontuacaoGame: r.pontuacao_game ?? null,
     fotoUrl: r.usuarios?.foto_url ?? null,
+    status: (r.usuarios?.status ?? "ativo") as import("@/types").StatusUsuario,
   }));
 }

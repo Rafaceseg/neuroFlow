@@ -1,5 +1,6 @@
 export type TipoUsuario = "Paciente" | "Responsavel" | "Clinico";
 export type StatusPlano = "Ativo" | "Concluído" | "Suspenso";
+export type StatusUsuario = "pendente" | "ativo" | "rejeitado";
 
 export interface UsuarioProfile {
   id: string;
@@ -10,6 +11,7 @@ export interface UsuarioProfile {
   diagnostico: string | null;
   pontuacaoGame: number | null;
   fotoUrl: string | null;
+  status: StatusUsuario;
 }
 
 export interface AuthState {

@@ -43,7 +43,14 @@ export default function LoginScreen() {
       await login(trimmedEmail, senha);
       router.replace("/(tabs)/inicio");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao fazer login");
+      const msg = err instanceof Error ? err.message : "Erro ao fazer login";
+      if (msg === "conta_pendente") {
+        setError("⏳ Seu cadastro ainda está sendo revisado. Aguarde a aprovação do administrador.");
+      } else if (msg === "conta_rejeitada") {
+        setError("✕ Seu acesso foi negado. Entre em contato com o administrador.");
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }
