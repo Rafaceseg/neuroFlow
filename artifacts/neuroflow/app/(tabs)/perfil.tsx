@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
-import { ChevronRight, LogOut, Plus, User } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import { ChevronRight, LogOut, User } from "lucide-react-native";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -16,9 +16,8 @@ import { SoftCard } from "@/components/SoftCard";
 import { WaveBackground } from "@/components/WaveBackground";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { API_BASE, type LoginResponse } from "@/lib/api";
-
-type PerfilUsuario = LoginResponse["usuario"];
+import { fetchLinkedPacientes } from "@/lib/db";
+import type { UsuarioProfile } from "@/types";
 
 function calcAge(dob: string | null): string | null {
   if (!dob) return null;
@@ -49,31 +48,36 @@ export default function PerfilTab() {
   const { auth, logout } = useAuth();
   const router = useRouter();
 
-  const [perfis, setPerfis] = useState<PerfilUsuario[]>([]);
+  const [perfis, setPerfis] = useState<UsuarioProfile[]>([]);
   const [loadingPerfis, setLoadingPerfis] = useState(false);
 
-  useEffect(() => {
-    if (!auth) return;
+  const fetchPerfis = useCallback(async () => {
+    if (!auth || auth.usuario.tipoUsuario !== "Responsavel") return;
     setLoadingPerfis(true);
-    fetch(`${API_BASE}/usuarios/${auth.usuario.id}/perfis`, {
-      headers: { Authorization: `Bearer ${auth.token}` },
-    })
-      .then((r) => r.json())
-      .then((data) => setPerfis(Array.isArray(data) ? data : []))
-      .catch(() => setPerfis([]))
-      .finally(() => setLoadingPerfis(false));
+    try {
+      const data = await fetchLinkedPacientes(auth.usuario.id);
+      setPerfis(data);
+    } catch {
+      setPerfis([]);
+    } finally {
+      setLoadingPerfis(false);
+    }
   }, [auth]);
 
-  const handleLogout = async () => {
-    await logout();
-    router.replace("/login");
-  };
+  useEffect(() => {
+    fetchPerfis();
+  }, [fetchPerfis]);
 
   useEffect(() => {
     if (!auth) {
       router.replace("/login");
     }
   }, [auth, router]);
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/login");
+  };
 
   const usuario = auth?.usuario;
   const age = calcAge(usuario?.dataNascimento ?? null);
@@ -108,7 +112,6 @@ export default function PerfilTab() {
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Main profile card — logged-in user */}
         <SoftCard style={styles.mainCard} padding={0}>
           <View style={styles.mainCardInner}>
             <View style={[styles.avatarCircle, { backgroundColor: colors.lilac }]}>
@@ -156,7 +159,6 @@ export default function PerfilTab() {
           </View>
         </SoftCard>
 
-        {/* Related profiles */}
         {(loadingPerfis || perfis.length > 0) && (
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
             Trocar de perfil
@@ -204,9 +206,6 @@ export default function PerfilTab() {
           })
         )}
 
-        
-
-        {/* Logout */}
         <Pressable
           onPress={handleLogout}
           style={({ pressed }) => [
@@ -233,43 +232,18 @@ const webShadow = {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    position: "relative",
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    paddingHorizontal: 24, paddingBottom: 16, borderBottomWidth: 1, position: "relative",
   },
   headerTitle: { fontSize: 20, fontFamily: "Inter_700Bold" },
   avatarIconBtn: {
-    position: "absolute",
-    right: 24,
-    bottom: 14,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
+    position: "absolute", right: 24, bottom: 14, width: 38, height: 38,
+    borderRadius: 19, borderWidth: 1.5, alignItems: "center", justifyContent: "center",
   },
   scroll: { paddingHorizontal: 20, paddingTop: 24, gap: 16 },
   mainCard: { alignItems: "center", borderRadius: 26, overflow: "hidden" },
-  mainCardInner: {
-    alignItems: "center",
-    paddingVertical: 32,
-    paddingHorizontal: 24,
-    gap: 10,
-    width: "100%",
-  },
-  avatarCircle: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-  },
+  mainCardInner: { alignItems: "center", paddingVertical: 32, paddingHorizontal: 24, gap: 10, width: "100%" },
+  avatarCircle: { width: 110, height: 110, borderRadius: 55, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   avatarInitials: { fontSize: 36, fontFamily: "Inter_700Bold" },
   userName: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
   userEmail: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: -4 },
@@ -280,57 +254,16 @@ const styles = StyleSheet.create({
   loadingRow: { alignItems: "center", paddingVertical: 20 },
   switchCard: { borderRadius: 20 },
   switchCardInner: { flexDirection: "row", alignItems: "center", gap: 14 },
-  switchAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  switchAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   switchInitials: { fontSize: 18, fontFamily: "Inter_700Bold" },
   switchInfo: { flex: 1, gap: 4 },
   switchName: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
-  tagSmall: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 999,
-    alignSelf: "flex-start",
-  },
+  tagSmall: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, alignSelf: "flex-start" },
   tagTextSmall: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   switchSubtitle: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  addCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    shadowColor: "#7C6AAE",
-    shadowOpacity: 0.06,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-  },
-  addIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addTextArea: { gap: 2 },
-  addTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  addSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular" },
   logoutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    paddingVertical: 16,
-    marginTop: 8,
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 10, borderRadius: 20, borderWidth: 1.5, paddingVertical: 16, marginTop: 8,
   },
   logoutText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#C0392B" },
 });

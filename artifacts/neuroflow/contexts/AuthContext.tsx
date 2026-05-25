@@ -1,19 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-import type { LoginResponse } from "@/lib/api";
-
-const AUTH_KEY = "neuroflow_auth";
-
-interface AuthState {
-  token: string;
-  usuario: LoginResponse["usuario"];
-}
+import { supabase } from "@/lib/supabase";
+import type { AuthState, TipoUsuario, UsuarioProfile } from "@/types";
 
 interface AuthContextValue {
   auth: AuthState | null;
   loading: boolean;
-  login: (data: LoginResponse) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -24,27 +17,79 @@ const AuthContext = createContext<AuthContextValue>({
   logout: async () => {},
 });
 
+async function fetchUsuarioProfile(
+  userId: string,
+  email: string,
+): Promise<UsuarioProfile> {
+  const { data: u, error } = await supabase
+    .from("usuarios")
+    .select("id, nome, data_nascimento, tipo_usuario")
+    .eq("id", userId)
+    .single();
+
+  if (error || !u) throw new Error("Perfil não encontrado");
+
+  let diagnostico: string | null = null;
+  let pontuacaoGame: number | null = null;
+
+  if ((u.tipo_usuario as TipoUsuario) === "Paciente") {
+    const { data: p } = await supabase
+      .from("paciente")
+      .select("diagnostico, pontuacao_game")
+      .eq("id", userId)
+      .single();
+    diagnostico = p?.diagnostico ?? null;
+    pontuacaoGame = p?.pontuacao_game ?? null;
+  }
+
+  return {
+    id: u.id,
+    nome: u.nome,
+    email,
+    dataNascimento: u.data_nascimento ?? null,
+    tipoUsuario: u.tipo_usuario as TipoUsuario,
+    diagnostico,
+    pontuacaoGame,
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.getItem(AUTH_KEY)
-      .then((raw) => {
-        if (raw) setAuth(JSON.parse(raw) as AuthState);
-      })
-      .finally(() => setLoading(false));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session) {
+        try {
+          const usuario = await fetchUsuarioProfile(
+            session.user.id,
+            session.user.email ?? "",
+          );
+          setAuth({ token: session.access_token, usuario });
+        } catch {
+          setAuth(null);
+        }
+      } else {
+        setAuth(null);
+      }
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  const login = async (data: LoginResponse) => {
-    const state: AuthState = { token: data.token, usuario: data.usuario };
-    await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(state));
-    setAuth(state);
+  const login = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw new Error(error.message);
   };
 
   const logout = async () => {
-    await AsyncStorage.removeItem(AUTH_KEY);
-    setAuth(null);
+    await supabase.auth.signOut();
   };
 
   return (

@@ -1,3 +1,5 @@
+import "react-native-url-polyfill/auto";
+
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -31,6 +33,7 @@ function RootLayoutNav() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="login" />
+      <Stack.Screen name="register" />
       <Stack.Screen name="perfil" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen

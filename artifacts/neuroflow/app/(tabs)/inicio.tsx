@@ -21,7 +21,8 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { apiGet } from "@/lib/api";
+import { fetchDiarioEntries, fetchPlanos } from "@/lib/db";
+import type { DiarioEntry, PlanoItem } from "@/types";
 
 type MoodKey = "cansado" | "neutro" | "bem" | "motivado";
 
@@ -31,21 +32,6 @@ interface Mood {
   Icon: LucideIcon;
   bg: string;
   fg: string;
-}
-
-interface DiarioEntry {
-  id: number;
-  idPaciente: number;
-  dataRegistro: string;
-  sentimento: string | null;
-}
-
-interface PlanoItem {
-  id: number;
-  idClinico: number;
-  idPaciente: number;
-  objetivos: string | null;
-  status: "Ativo" | "Concluído" | "Suspenso" | null;
 }
 
 function firstName(nome: string): string {
@@ -85,20 +71,20 @@ export default function InicioScreen() {
 
   const fetchData = useCallback(async () => {
     if (!auth) return;
-    const { token, usuario } = auth;
+    const { usuario } = auth;
     if (usuario.tipoUsuario !== "Paciente") {
       setLoading(false);
       return;
     }
     try {
       const [entries, plans] = await Promise.all([
-        apiGet<DiarioEntry[]>(`/diario?idPaciente=${usuario.id}`, token),
-        apiGet<PlanoItem[]>(`/planos?idPaciente=${usuario.id}`, token),
+        fetchDiarioEntries(usuario.id),
+        fetchPlanos({ idPaciente: usuario.id }),
       ]);
       setDiarioEntries(entries);
       setPlanos(plans);
     } catch {
-      // graceful degradation — show static fallback below
+      // graceful degradation
     } finally {
       setLoading(false);
     }
@@ -166,11 +152,7 @@ export default function InicioScreen() {
               Seu dia
             </Text>
             {isPaciente && activePlano?.objetivos ? (
-              <DayItem
-                Icon={Target}
-                color={colors.primary}
-                text={activePlano.objetivos}
-              />
+              <DayItem Icon={Target} color={colors.primary} text={activePlano.objetivos} />
             ) : (
               <DayItem Icon={Target} color={colors.primary} text="Nenhum plano ativo no momento" />
             )}
@@ -224,15 +206,7 @@ export default function InicioScreen() {
   );
 }
 
-function DayItem({
-  Icon,
-  color,
-  text,
-}: {
-  Icon: LucideIcon;
-  color: string;
-  text: string;
-}) {
+function DayItem({ Icon, color, text }: { Icon: LucideIcon; color: string; text: string }) {
   const colors = useColors();
   const ItemIcon = Icon;
   return (

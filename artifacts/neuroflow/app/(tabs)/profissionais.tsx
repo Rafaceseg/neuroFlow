@@ -15,15 +15,8 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { apiGet } from "@/lib/api";
-
-interface Clinico {
-  id: number;
-  nome: string;
-  email: string;
-  especialidade: string | null;
-  registroProfissional: string | null;
-}
+import { fetchClinicos } from "@/lib/db";
+import type { ClinicoItem } from "@/types";
 
 const AVATAR_COLORS = [
   "#DDD0F0", "#BFE3E8", "#C9E8DC", "#F5DC8A", "#F5C0C0", "#C0D8F5",
@@ -34,8 +27,10 @@ function initials(nome: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase();
 }
 
-function avatarColor(id: number): string {
-  return AVATAR_COLORS[id % AVATAR_COLORS.length] ?? AVATAR_COLORS[0]!;
+function avatarColorFromId(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0]!;
 }
 
 const FILTERS = ["Todos", "Psicólogo", "Psiquiatra", "Neurologista", "Neuropsicologia", "Infantil", "Adulto"];
@@ -45,38 +40,33 @@ export default function ProfissionaisScreen() {
   const router = useRouter();
   const { auth } = useAuth();
 
-  const [clinicos, setClinicos] = useState<Clinico[]>([]);
+  const [clinicos, setClinicos] = useState<ClinicoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("Todos");
 
-  const fetchClinicos = useCallback(async () => {
+  const loadClinicos = useCallback(async () => {
     if (!auth) return;
     try {
-      const data = await apiGet<Clinico[]>("/clinicos", auth.token);
+      const data = await fetchClinicos();
       setClinicos(data);
     } catch {
-      // graceful — empty list shown
+      // graceful — empty list
     } finally {
       setLoading(false);
     }
   }, [auth]);
 
   useEffect(() => {
-    fetchClinicos();
-  }, [fetchClinicos]);
+    loadClinicos();
+  }, [loadClinicos]);
 
   const filtered = useMemo(() => {
     return clinicos.filter((c) => {
       const especialidade = c.especialidade?.toLowerCase() ?? "";
-      const matchFilter =
-        filter === "Todos" ||
-        especialidade.includes(filter.toLowerCase());
+      const matchFilter = filter === "Todos" || especialidade.includes(filter.toLowerCase());
       const q = query.trim().toLowerCase();
-      const matchQuery =
-        !q ||
-        c.nome.toLowerCase().includes(q) ||
-        especialidade.includes(q);
+      const matchQuery = !q || c.nome.toLowerCase().includes(q) || especialidade.includes(q);
       return matchFilter && matchQuery;
     });
   }, [clinicos, query, filter]);
@@ -150,7 +140,7 @@ export default function ProfissionaisScreen() {
           filtered.map((c) => (
             <SoftCard key={c.id} style={{ marginBottom: 14 }}>
               <View style={styles.cardHead}>
-                <View style={[styles.avatar, { backgroundColor: avatarColor(c.id) }]}>
+                <View style={[styles.avatar, { backgroundColor: avatarColorFromId(c.id) }]}>
                   <Text style={styles.avatarText}>{initials(c.nome)}</Text>
                 </View>
                 <View style={{ flex: 1 }}>

@@ -18,7 +18,6 @@ import { AppButton } from "@/components/AppButton";
 import { WaveBackground } from "@/components/WaveBackground";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { apiLogin } from "@/lib/api";
 
 export default function LoginScreen() {
   const colors = useColors();
@@ -41,8 +40,7 @@ export default function LoginScreen() {
     setError(null);
     setLoading(true);
     try {
-      const data = await apiLogin(trimmedEmail, senha);
-      await login(data);
+      await login(trimmedEmail, senha);
       router.replace("/(tabs)/inicio");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao fazer login");
@@ -193,7 +191,7 @@ export default function LoginScreen() {
             <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
               Ainda não tem conta?{" "}
             </Text>
-            <Pressable>
+            <Pressable onPress={() => router.push("/register")}>
               <Text style={[styles.footerLink, { color: colors.primary }]}>Criar conta</Text>
             </Pressable>
           </View>

@@ -5,6 +5,7 @@ import {
   Cloud,
   CloudRain,
   Edit3,
+  Minus,
   Moon,
   Smile,
   Sun,
@@ -25,15 +26,8 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { apiGet, apiPost } from "@/lib/api";
-
-interface DiarioEntry {
-  id: number;
-  idPaciente: number;
-  dataRegistro: string;
-  sentimento: string | null;
-  descricao: string | null;
-}
+import { deleteDiarioEntry, fetchDiarioEntries, insertDiarioEntry } from "@/lib/db";
+import type { DiarioEntry } from "@/types";
 
 interface EmotionDef {
   key: string;
@@ -80,49 +74,56 @@ export default function DiarioScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const isPaciente = auth?.usuario.tipoUsuario === "Paciente";
 
-  const fetchEntries = useCallback(async () => {
+  const loadEntries = useCallback(async () => {
     if (!auth || !isPaciente) {
       setLoadingEntries(false);
       return;
     }
     try {
-      const data = await apiGet<DiarioEntry[]>(
-        `/diario?idPaciente=${auth.usuario.id}`,
-        auth.token,
-      );
+      const data = await fetchDiarioEntries(auth.usuario.id);
       setEntries(data);
     } catch {
-      // ignore — level will show as 0
+      // graceful
     } finally {
       setLoadingEntries(false);
     }
   }, [auth, isPaciente]);
 
   useEffect(() => {
-    fetchEntries();
-  }, [fetchEntries]);
+    loadEntries();
+  }, [loadEntries]);
 
   const register = async () => {
     if (!selected || !auth || !isPaciente) return;
     setSaving(true);
     try {
-      const entry = await apiPost<DiarioEntry>(
-        "/diario",
-        { idPaciente: auth.usuario.id, sentimento: selected },
-        auth.token,
-      );
+      const entry = await insertDiarioEntry(auth.usuario.id, selected);
       setEntries((prev) => [entry, ...prev]);
       setConfirmed(true);
       setTimeout(() => {
         setOpen(false);
         setConfirmed(false);
         setSelected(null);
+        setSaving(false);
       }, 1400);
     } catch {
       setSaving(false);
+    }
+  };
+
+  const removeEntry = async (id: number) => {
+    setDeletingId(id);
+    try {
+      await deleteDiarioEntry(id);
+      setEntries((prev) => prev.filter((e) => e.id !== id));
+    } catch {
+      // ignore — entry stays in list
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -162,9 +163,7 @@ export default function DiarioScreen() {
             <SoftCard background={colors.mint} style={{ marginTop: 24 }}>
               <View style={styles.suggestionHeader}>
                 <View style={[styles.tagDot, { backgroundColor: "#3F7765" }]} />
-                <Text style={[styles.suggestionTag, { color: "#3F7765" }]}>
-                  Hoje
-                </Text>
+                <Text style={[styles.suggestionTag, { color: "#3F7765" }]}>Hoje</Text>
               </View>
               <Text style={[styles.suggestionText, { color: "#234A3D" }]}>
                 {todayEntries.length === 1
@@ -196,6 +195,21 @@ export default function DiarioScreen() {
                     <Text style={[styles.historyDate, { color: colors.mutedForeground }]}>
                       {label}
                     </Text>
+                    <Pressable
+                      onPress={() => removeEntry(e.id)}
+                      disabled={deletingId === e.id}
+                      hitSlop={8}
+                      style={({ pressed }) => [
+                        styles.removeBtn,
+                        { backgroundColor: "#FFF0F0", opacity: pressed || deletingId === e.id ? 0.5 : 1 },
+                      ]}
+                    >
+                      {deletingId === e.id ? (
+                        <ActivityIndicator size={10} color="#C0392B" />
+                      ) : (
+                        <Minus size={12} color="#C0392B" strokeWidth={2.5} />
+                      )}
+                    </Pressable>
                   </View>
                 );
               })}
@@ -327,6 +341,7 @@ const styles = StyleSheet.create({
   historyDot: { width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   historyEmotion: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium" },
   historyDate: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  removeBtn: { width: 26, height: 26, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   loadingBox: { marginTop: 24, alignItems: "center" },
   levelRow: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
   levelBadge: { width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center" },

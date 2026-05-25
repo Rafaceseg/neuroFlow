@@ -1,4 +1,4 @@
-import { Book, Check, ClipboardList, Droplet, Moon, Plus, Wind } from "lucide-react-native";
+import { Book, Check, ClipboardList, Droplet, Minus, Moon, Plus, Wind } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,16 +7,8 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { SoftCard } from "@/components/SoftCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { apiGet } from "@/lib/api";
-
-interface PlanoItem {
-  id: number;
-  idClinico: number;
-  idPaciente: number;
-  objetivos: string | null;
-  dataInicio: string | null;
-  status: "Ativo" | "Concluído" | "Suspenso" | null;
-}
+import { fetchPlanos } from "@/lib/db";
+import type { PlanoItem } from "@/types";
 
 interface GoalDef {
   id: string;
@@ -73,27 +65,27 @@ export default function MetasScreen() {
 
   const isPaciente = auth?.usuario.tipoUsuario === "Paciente";
 
-  const fetchPlanos = useCallback(async () => {
+  const loadPlanos = useCallback(async () => {
     if (!auth) return;
-    const { token, usuario } = auth;
+    const { usuario } = auth;
     try {
       let data: PlanoItem[] = [];
       if (usuario.tipoUsuario === "Paciente") {
-        data = await apiGet<PlanoItem[]>(`/planos?idPaciente=${usuario.id}`, token);
+        data = await fetchPlanos({ idPaciente: usuario.id });
       } else if (usuario.tipoUsuario === "Clinico") {
-        data = await apiGet<PlanoItem[]>(`/planos?idClinico=${usuario.id}`, token);
+        data = await fetchPlanos({ idClinico: usuario.id });
       }
       setPlanos(data);
     } catch {
-      // graceful — empty list
+      // graceful
     } finally {
       setLoadingPlanos(false);
     }
   }, [auth]);
 
   useEffect(() => {
-    fetchPlanos();
-  }, [fetchPlanos]);
+    loadPlanos();
+  }, [loadPlanos]);
 
   const tick = (id: string) =>
     setProgresses((prev) =>
@@ -101,6 +93,14 @@ export default function MetasScreen() {
         if (p.id !== id) return p;
         const def = GOAL_DEFS.find((d) => d.id === id);
         return { ...p, progress: Math.min(def?.total ?? p.progress, p.progress + 1) };
+      }),
+    );
+
+  const untick = (id: string) =>
+    setProgresses((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        return { ...p, progress: Math.max(0, p.progress - 1) };
       }),
     );
 
@@ -117,7 +117,6 @@ export default function MetasScreen() {
         Pequenos passos, grandes resultados.
       </Text>
 
-      {/* Plano Terapêutico */}
       {loadingPlanos ? (
         <View style={styles.loadingBox}>
           <ActivityIndicator color={colors.softPurple} />
@@ -158,11 +157,8 @@ export default function MetasScreen() {
         </>
       ) : null}
 
-      {/* Weekly summary */}
       <SoftCard background={colors.secondary} style={{ marginTop: planos.length > 0 ? 8 : 24 }}>
-        <Text style={[styles.summaryLabel, { color: colors.softPurple }]}>
-          ESTA SEMANA
-        </Text>
+        <Text style={[styles.summaryLabel, { color: colors.softPurple }]}>ESTA SEMANA</Text>
         <Text style={[styles.summaryValue, { color: colors.foreground }]}>
           {totalProgress} de {totalMax} cumpridas
         </Text>
@@ -181,7 +177,6 @@ export default function MetasScreen() {
         </Text>
       </SoftCard>
 
-      {/* Individual goal cards */}
       <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 22 }]}>
         METAS DIÁRIAS
       </Text>
@@ -197,26 +192,37 @@ export default function MetasScreen() {
                 <GoalIcon size={18} color={def.color} strokeWidth={1.8} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.goalLabel, { color: colors.foreground }]}>
-                  {def.label}
-                </Text>
+                <Text style={[styles.goalLabel, { color: colors.foreground }]}>{def.label}</Text>
                 <Text style={[styles.goalSub, { color: colors.mutedForeground }]}>
                   {p.progress} de {def.total} dias
                 </Text>
               </View>
-              <Pressable
-                onPress={() => tick(def.id)}
-                style={({ pressed }) => [
-                  styles.tickBtn,
-                  { backgroundColor: done ? colors.mint : colors.muted, opacity: pressed ? 0.7 : 1 },
-                ]}
-              >
-                {done ? (
-                  <Check size={16} color="#3F7765" strokeWidth={2.5} />
-                ) : (
-                  <Plus size={16} color={colors.mutedForeground} strokeWidth={2} />
-                )}
-              </Pressable>
+              <View style={styles.goalBtns}>
+                <Pressable
+                  onPress={() => untick(def.id)}
+                  disabled={p.progress === 0}
+                  style={({ pressed }) => [
+                    styles.tickBtn,
+                    { backgroundColor: colors.muted, opacity: pressed || p.progress === 0 ? 0.4 : 1 },
+                  ]}
+                >
+                  <Minus size={14} color={colors.mutedForeground} strokeWidth={2.5} />
+                </Pressable>
+                <Pressable
+                  onPress={() => tick(def.id)}
+                  disabled={done}
+                  style={({ pressed }) => [
+                    styles.tickBtn,
+                    { backgroundColor: done ? colors.mint : colors.muted, opacity: pressed ? 0.7 : 1 },
+                  ]}
+                >
+                  {done ? (
+                    <Check size={16} color="#3F7765" strokeWidth={2.5} />
+                  ) : (
+                    <Plus size={16} color={colors.mutedForeground} strokeWidth={2} />
+                  )}
+                </Pressable>
+              </View>
             </View>
             <View style={styles.goalBar}>
               <View style={[styles.goalFill, { backgroundColor: def.color, width: `${pct}%` }]} />
@@ -248,6 +254,7 @@ const styles = StyleSheet.create({
   goalIcon: { width: 40, height: 40, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   goalLabel: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   goalSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  goalBtns: { flexDirection: "row", gap: 6 },
   tickBtn: { width: 36, height: 36, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   goalBar: { height: 6, borderRadius: 999, backgroundColor: "#F1ECF8", marginTop: 14, overflow: "hidden" },
   goalFill: { height: "100%", borderRadius: 999 },
