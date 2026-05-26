@@ -19,9 +19,18 @@ module.exports = {
     backgroundColor: "#F4F1FA",
   },
   ios: {
+    bundleIdentifier: "com.neuroflow.app",
+    buildNumber: "1",
     supportsTablet: false,
   },
-  android: {},
+  android: {
+    package: "com.neuroflow.app",
+    versionCode: 1,
+    adaptiveIcon: {
+      foregroundImage: "./assets/images/icon.png",
+      backgroundColor: "#F4F1FA",
+    },
+  },
   web: {
     favicon: "./assets/images/icon.png",
   },
@@ -41,5 +50,8 @@ module.exports = {
   },
   extra: {
     apiUrl,
+    eas: {
+      projectId: "neuroflow-app",
+    },
   },
 };
